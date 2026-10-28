@@ -1,0 +1,96 @@
+import type { Figure, Key, TreeNode } from '../lib/types';
+
+type Placed = { n: TreeNode; x: number; y: number; w: number };
+
+const labelOf = (n: TreeNode) => n.label ?? String(n.key);
+
+export function TreeFigure({ root, highlight = [], caption, edgeLabels }: { root: TreeNode | null; highlight?: Key[]; caption?: string; edgeLabels?: boolean }) {
+  if (!root) return <div className="figure muted">(empty tree)</div>;
+  const placed: Placed[] = [];
+  let col = 0;
+  let maxDepth = 0;
+  const slot = Math.max(40, ...collect(root).map((n) => labelOf(n).length * 8 + 16));
+  // x = inorder position, y = depth
+  const walk = (n: TreeNode | null, d: number) => {
+    if (!n) return;
+    const p: Placed = { n, x: 0, y: d, w: Math.max(34, labelOf(n).length * 8 + 14) };
+    walk(n.left, d + 1);
+    p.x = col++;
+    maxDepth = Math.max(maxDepth, d);
+    placed.push(p);
+    walk(n.right, d + 1);
+  };
+  walk(root, 0);
+  const pos = new Map<TreeNode, Placed>(placed.map((p) => [p.n, p]));
+  const X = (c: number) => 20 + slot / 2 + c * slot;
+  const Y = (d: number) => 26 + d * 62;
+  const W = 40 + col * slot;
+  const H = 52 + maxDepth * 62;
+  const hl = new Set(highlight.map(String));
+  const edges: JSX.Element[] = [];
+  for (const p of placed) {
+    for (const [c, s] of [
+      [p.n.left, 0],
+      [p.n.right, 1],
+    ] as const) {
+      if (!c) continue;
+      const q = pos.get(c)!;
+      const on = hl.has(String(p.n.key)) && hl.has(String(c.key));
+      edges.push(
+        <g key={`e-${String(p.n.key)}-${s}`}>
+          <line x1={X(p.x)} y1={Y(p.y)} x2={X(q.x)} y2={Y(q.y)} className={on ? 'edge on' : 'edge'} />
+          {edgeLabels && (
+            <text x={(X(p.x) + X(q.x)) / 2 + (s ? 8 : -8)} y={(Y(p.y) + Y(q.y)) / 2} className="edge-label" textAnchor="middle">
+              {s}
+            </text>
+          )}
+        </g>,
+      );
+    }
+  }
+  return (
+    <figure className="figure">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} style={{ maxWidth: '100%' }} role="img" aria-label={caption ?? 'tree'}>
+        {edges}
+        {placed.map((p) => {
+          const on = hl.has(String(p.n.key));
+          const leaf = !p.n.left && !p.n.right;
+          return (
+            <g key={`n-${String(p.n.key)}`}>
+              <rect x={X(p.x) - p.w / 2} y={Y(p.y) - 16} width={p.w} height={32} rx={16} className={`node${on ? ' on' : ''}${edgeLabels && leaf ? ' leaf' : ''}`} />
+              <text x={X(p.x)} y={Y(p.y) + 5} textAnchor="middle" className="node-text">
+                {labelOf(p.n)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+function collect(t: TreeNode | null): TreeNode[] {
+  return t ? [t, ...collect(t.left), ...collect(t.right)] : [];
+}
+
+export function ArrayFigure({ cells, marks = {}, caption }: { cells: (Key | null)[]; marks?: Record<number, string>; caption?: string }) {
+  return (
+    <figure className="figure">
+      <div className="arr">
+        {cells.map((c, i) => (
+          <div className="arr-col" key={i}>
+            <div className="arr-idx">{i}</div>
+            <div className={`arr-cell${c === null ? ' empty' : ''}`}>{c === null ? '' : c}</div>
+            <div className="arr-mark">{marks[i] ?? ''}</div>
+          </div>
+        ))}
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+export function FigureView({ f }: { f: Figure }) {
+  return f.kind === 'tree' ? <TreeFigure {...f} /> : <ArrayFigure {...f} />;
+}
