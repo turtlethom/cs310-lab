@@ -15,6 +15,11 @@ npm run build    # static dist/ folder
 - **Hash Tables** (Learn): animated insert/find/remove with chaining, linear probing, quadratic probing and double hashing; the h(k) and probe formula for every step, probe order under each slot, clusters marked, NIL vs DELETE, a load-factor meter with expected probes, and animated rehashing. Demos for primary clustering, secondary clustering and why DELETE ≠ NIL. “Your turn” has you click every slot a probe examines.
 - **Binary Heaps** (Learn): the heap as a tree and as its array, with nodes sliding during percolate-up/down; insert, extract-max/min, change-key, build-heap and heapsort, max or min, with the pseudo-code line highlighted. “Your turn” has you click each swap.
 - **Sorting** (Learn): merge sort and quicksort (Lomuto) with the live runtime stack and a recursion tree that grows as calls are made; counting sort with the A / C / B arrays.
+- **Build It** (you make every move; each move is checked, wrong moves get a nudge that explains the rule, 💡 Hint gives the answer with the reason, "Show me this step" does it for you; a few exam-style questions follow each finished build):
+  - **Build: Heaps**: array → tree (place each A[i], then decide if it is a valid heap and find the bad node), insert, extract, change key (decrease-key, Q11–13), Floyd build-heap, and "Where can it be?" (Q15-style select-all on a tree of slots, with ancestors/descendants explained).
+  - **Build: Huffman Tree**: click the two trees to merge at each step (the Q27 table, random tables, words, or your own); then the codes, average/total bits and the Q28 tall-vs-balanced point.
+  - **Build: Quicksort**: be the Lomuto partition loop (≤ pivot → swap into the left zone, > pivot → leave it), predict where each pivot lands, place the pivot; first partition only or the whole sort with the runtime stack.
+  - **Build: Merge Sort**: click where each call splits, then merge by picking the smaller front (ties → left), with the call tree and runtime stack filling in.
 - **Exam 3 Sample (Spring 2026)**: questions 1–15 and 26–28 word for word from `refs/…Exam-3-questions-Mike.pdf`, answers from the highlighted key, each with a worked solution and figures. Questions 16–25 (Graphs, General Balancing Trees) are struck through in both PDFs, so they are on a separate **Struck Questions 16–25** page.
 - **New Exam 3 Practice**: fresh questions in the sample's proportions. 🎲 makes a new set.
 - **Drills**: recursion, sorting, hash tables, heaps, Huffman (Exam 3 style mixed with the Exam 2 generator), and mixed.
@@ -37,7 +42,7 @@ Questions state their conventions (root at index 0 or 1; circular queue with a c
 
 ## Code
 
-- Exam 3: `src/lib/printed3.ts` (the sample exam), `src/lib/hash.ts`, `src/lib/heap.ts`, `src/lib/sort.ts` (the mechanics, shared by questions and animations), `src/lib/hashAnim.ts`, `src/lib/gen/{recursion,sorting,hashing,heaps,huffman3}.ts`, `newExam3()` in `src/lib/exam.ts`.
+- Exam 3: `src/lib/printed3.ts` (the sample exam), `src/lib/hash.ts`, `src/lib/heap.ts`, `src/lib/sort.ts` (the mechanics, shared by questions and animations), `src/lib/hashAnim.ts`, `src/lib/gen/{recursion,sorting,hashing,heaps,huffman3}.ts`, `newExam3()` in `src/lib/exam.ts`. Build It: `src/lib/build/{heap,huff,sort}.ts` (move checking as small state machines, tested against the animation code in `src/lib/build.test.ts`) and `src/components/build/`.
 
 - `src/lib/printed.ts`: the sample exam. `src/lib/gen/*.ts`: one generator per topic (a bank of fixed concept questions plus randomized ones). `src/lib/exam.ts`: assembles a new exam.
 - `src/lib/bst.ts`: BST insert/remove/traversals/shape tests and array layout, which the tree questions are computed from.

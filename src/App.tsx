@@ -10,6 +10,10 @@ import { HashTablePage } from './components/HashTablePage';
 import { HeapPage } from './components/HeapPage';
 import { SortingPage } from './components/SortingPage';
 import { StudyGuidePage } from './components/StudyGuidePage';
+import { BuildHeapPage } from './components/build/BuildHeapPage';
+import { BuildHuffPage } from './components/build/BuildHuffPage';
+import { BuildQuickPage } from './components/build/BuildQuickPage';
+import { BuildMergePage } from './components/build/BuildMergePage';
 import { PRINTED } from './lib/printed';
 import { PRINTED3, PRINTED3_STRUCK } from './lib/printed3';
 import { EXAM3_GENERATORS, GENERATORS, mixedGenerator, mixedGenerator3, newExam, newExam3 } from './lib/exam';
@@ -47,8 +51,8 @@ const DRILLS3: { t: Topic; sub: string; blurb: string }[] = [
   { t: 'huffman', sub: 'purpose, first merge, shape', blurb: 'Exam 3 style (purpose, first merge from a percentage table, tree shape) mixed with codes, total bits and decoding.' },
 ];
 
-type Group = 'Exam 3 · Learn' | 'Exam 3 · Exams' | 'Exam 3 · Drills' | 'Exam 2 · Learn' | 'Exam 2 · Exams' | 'Exam 2 · Drills';
-const GROUPS: Group[] = ['Exam 3 · Learn', 'Exam 3 · Exams', 'Exam 3 · Drills', 'Exam 2 · Learn', 'Exam 2 · Exams', 'Exam 2 · Drills'];
+type Group = 'Exam 3 · Learn' | 'Exam 3 · Build It' | 'Exam 3 · Exams' | 'Exam 3 · Drills' | 'Exam 2 · Learn' | 'Exam 2 · Exams' | 'Exam 2 · Drills';
+const GROUPS: Group[] = ['Exam 3 · Learn', 'Exam 3 · Build It', 'Exam 3 · Exams', 'Exam 3 · Drills', 'Exam 2 · Learn', 'Exam 2 · Exams', 'Exam 2 · Drills'];
 
 type Page = { id: string; title: string; sub: string; group: Group; el: () => ReactNode };
 
@@ -59,6 +63,10 @@ const PAGES: Page[] = [
   { id: 'heapanim', title: 'Binary Heaps', sub: 'tree + array, percolate, heapsort', group: 'Exam 3 · Learn', el: () => <HeapPage /> },
   { id: 'sortanim', title: 'Sorting', sub: 'merge, quick, counting + stack', group: 'Exam 3 · Learn', el: () => <SortingPage /> },
   { id: 'huffanim', title: 'Huffman Trees', sub: 'animated build (Exams 2 & 3)', group: 'Exam 3 · Learn', el: () => <HuffmanPage /> },
+  { id: 'buildheap', title: 'Build: Heaps', sub: 'insert, extract, array → tree, Q15', group: 'Exam 3 · Build It', el: () => <BuildHeapPage /> },
+  { id: 'buildhuff', title: 'Build: Huffman Tree', sub: 'pick every merge yourself', group: 'Exam 3 · Build It', el: () => <BuildHuffPage /> },
+  { id: 'buildquick', title: 'Build: Quicksort', sub: 'be the partition loop', group: 'Exam 3 · Build It', el: () => <BuildQuickPage /> },
+  { id: 'buildmerge', title: 'Build: Merge Sort', sub: 'split and merge by hand', group: 'Exam 3 · Build It', el: () => <BuildMergePage /> },
   {
     id: 'exam3',
     title: 'Exam 3 Sample (Spring 2026)',
@@ -172,8 +180,8 @@ export function App() {
           CS 310 Study Lab
           <small>Exam 3: recursion · sorting · hashing · heaps · Huffman</small>
         </div>
-        {GROUPS.map((g, gi) => (
-          <nav key={g} className={gi === 3 ? 'exam-break' : ''}>
+        {GROUPS.map((g) => (
+          <nav key={g} className={g === 'Exam 2 · Learn' ? 'exam-break' : ''}>
             <div className="group">{g}</div>
             {PAGES.filter((p) => p.group === g).map((p) => (
               <a key={p.id} href={`#${p.id}`} className={p.id === page ? 'on' : ''}>

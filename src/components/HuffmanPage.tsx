@@ -64,7 +64,7 @@ function layout(forest: HN[]) {
 
 type ViewProps = { forest: HN[]; step?: HStep; selected?: string[]; wrong?: string | null; onNode?: (n: HN) => void; bits?: boolean };
 
-function ForestView({ forest, step, selected = [], wrong, onNode, bits }: ViewProps) {
+export function ForestView({ forest, step, selected = [], wrong, onNode, bits }: ViewProps) {
   const { pos, edges, nodes, w, h } = useMemo(() => layout(forest), [forest]);
   const mark = new Set(step?.mark ?? []);
   const path = new Set(step?.path ?? []);
