@@ -23,14 +23,19 @@ function nearMisses(right: number[], extra: number[][]): string[] {
 
 function insertQuestion(): Question {
   const kind: Kind = pick(['max', 'max', 'min']);
-  const heap = randomHeap(randInt(6, 8), kind);
+  let heap: number[] = [];
   let v = 0;
-  let r = insert(heap, 0, kind);
-  for (;;) {
-    v = randInt(1, 99);
-    if (heap.includes(v)) continue;
-    r = insert(heap, v, kind);
-    if (r.swaps >= 1) break;
+  let r = insert([], 0, kind);
+  // a value that has to move up must beat the parent of the next free slot; if no such
+  // value is left (e.g. that parent is 2 and 1 is already in a min heap), draw a new heap
+  search: for (;;) {
+    heap = randomHeap(randInt(6, 8), kind);
+    for (let tries = 0; tries < 60; tries++) {
+      v = randInt(1, 99);
+      if (heap.includes(v)) continue;
+      r = insert(heap, v, kind);
+      if (r.swaps >= 1) break search;
+    }
   }
   const noSift = [...heap, v];
   const oneSwap = (() => {

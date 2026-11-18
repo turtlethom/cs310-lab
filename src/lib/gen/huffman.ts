@@ -147,6 +147,8 @@ function decodeQuestion(): Question {
   const bits = msg.map((s) => h.codes[s]).join('');
   const right = msg.join('');
   const wrong = [shuffle(msg).join(''), [...msg].reverse().join(''), msg.map(() => pick(h.syms)).join(''), msg.slice(1).join('') + pick(h.syms)];
+  // a message like "lll" makes the shuffles/reversal equal the answer, so top up with other strings
+  for (let g = 0; new Set(wrong.filter((w) => w !== right)).size < 3 && g < 200; g++) wrong.push(msg.map(() => pick(h.syms)).join(''));
   const { options, answer } = choices([right], wrong, 4);
   const table = h.syms.map((s) => `${s} = ${h.codes[s]}`).join(', ');
   return {
