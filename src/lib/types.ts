@@ -1,4 +1,18 @@
-export type Topic = 'bigo' | 'lists' | 'circular' | 'trees' | 'arraytree' | 'huffman';
+export type Topic =
+  | 'bigo'
+  | 'lists'
+  | 'circular'
+  | 'trees'
+  | 'arraytree'
+  | 'huffman'
+  // Exam 3
+  | 'recursion'
+  | 'sorting'
+  | 'hashing'
+  | 'heaps'
+  // on the Exam 3 question sheet, but struck through in the key (not on this exam)
+  | 'graphs'
+  | 'balancing';
 
 export const TOPIC_NAMES: Record<Topic, string> = {
   bigo: 'Big-O & Algorithm Performance',
@@ -7,11 +21,23 @@ export const TOPIC_NAMES: Record<Topic, string> = {
   trees: 'Trees & BSTs',
   arraytree: 'Array-Based Trees',
   huffman: 'Huffman Trees',
+  recursion: 'Recursion',
+  sorting: 'Sorting (Quick, Merge, Counting, Heap)',
+  hashing: 'Hash Tables',
+  heaps: 'Binary Heaps',
+  graphs: 'Graphs (struck from Exam 3)',
+  balancing: 'Balancing Trees (struck from Exam 3)',
 };
+
+export const EXAM2_TOPICS: Topic[] = ['bigo', 'lists', 'circular', 'trees', 'arraytree', 'huffman'];
+export const EXAM3_TOPICS: Topic[] = ['recursion', 'sorting', 'hashing', 'heaps', 'huffman'];
 
 export type Key = string | number;
 
 export type TreeNode = { key: Key; left: TreeNode | null; right: TreeNode | null; label?: string };
+
+/** One slot of an open-addressing table: a key, never used (null), or a tombstone. */
+export type OpenCell = Key | null | 'DEL';
 
 export type Figure =
   | { kind: 'tree'; root: TreeNode | null; highlight?: Key[]; caption?: string; edgeLabels?: boolean }
@@ -21,7 +47,12 @@ export type Figure =
       /** labels drawn under a cell, e.g. { 2: 'front' } */
       marks?: Record<number, string>;
       caption?: string;
-    };
+    }
+  | { kind: 'table'; head?: string[]; rows: string[][]; caption?: string }
+  /** chaining: `chains[i]` is bucket i front→back. open addressing: `cells`. */
+  | { kind: 'hash'; chains?: Key[][]; cells?: OpenCell[]; highlight?: number[]; caption?: string }
+  /** a binary heap drawn as a tree and as its array (root at index 0) */
+  | { kind: 'heap'; arr: number[]; highlight?: number[]; caption?: string };
 
 /** The worked solution: Why this works → Steps → Answer → Next time. */
 export type Solution = {
@@ -36,10 +67,17 @@ export type Question = {
   id: string;
   topic: Topic;
   points: number;
-  /** may use `code` and *emphasis* */
+  /** printed question number, when it differs from the position on the page */
+  num?: number;
+  /** shared text printed above a group of questions ("For the next 3 questions, …") */
+  lead?: string;
+  leadCode?: string;
+  /** may use `code`, *emphasis* and _{subscript} */
   prompt: string;
   code?: string;
   figure?: Figure;
+  /** question text printed after the code/figure */
+  after?: string;
   /** true = "select all that apply" */
   multi: boolean;
   options: string[];

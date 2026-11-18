@@ -5,7 +5,7 @@ import { FigureView } from './Figures';
 
 /** `code` and *emphasis* inside question text */
 export function Rich({ text }: { text: string }) {
-  const parts = text.split(/(`[^`]+`|\*[^*\s][^*]*\*)/g);
+  const parts = text.split(/(`[^`]+`|\*[^*\s][^*]*\*|_\{[^}]+\})/g);
   return (
     <>
       {parts.map((p, i) =>
@@ -13,6 +13,8 @@ export function Rich({ text }: { text: string }) {
           <code key={i}>{p.slice(1, -1)}</code>
         ) : p.startsWith('*') && p.endsWith('*') && p.length > 2 ? (
           <em key={i}>{p.slice(1, -1)}</em>
+        ) : p.startsWith('_{') && p.endsWith('}') ? (
+          <sub key={i}>{p.slice(2, -1)}</sub>
         ) : (
           <Fragment key={i}>{p}</Fragment>
         ),
@@ -90,6 +92,12 @@ export function QuestionCard({ q, n, state, onChange, mode, footer }: Props) {
   const graded = mode === 'graded' ? credit(q, state.picked) : null;
   return (
     <section className={`qcard ${mode === 'graded' ? (graded === 1 ? 'ok' : graded! > 0 ? 'part' : 'bad') : state.status}`} id={`q${n}`}>
+      {q.lead && (
+        <div className="lead">
+          <Rich text={q.lead} />
+          {q.leadCode && <pre className="code">{q.leadCode}</pre>}
+        </div>
+      )}
       <div className="qhead">
         <span className="qnum">{n}.</span>
         <span className="qpts">[{q.points} pts]</span>
@@ -101,6 +109,11 @@ export function QuestionCard({ q, n, state, onChange, mode, footer }: Props) {
       </p>
       {q.code && <pre className="code">{q.code}</pre>}
       {q.figure && <FigureView f={q.figure} />}
+      {q.after && (
+        <p className="prompt">
+          <Rich text={q.after} />
+        </p>
+      )}
       <ul className="opts">
         {q.options.map((o, i) => {
           const picked = state.picked.includes(i);

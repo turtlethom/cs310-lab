@@ -1,6 +1,6 @@
-# CS 310 Exam 2 Lab
+# CS 310 Study Lab (Exams 2 and 3)
 
-A study app for CS 310 Exam 2 (lists, Big-O, trees, circular arrays, Huffman trees; no heaps or sorting), built like `linux_tools/linear-algebra-lab`.
+A study app for CS 310. **Exam 3** covers recursion, sorting (quicksort, merge sort, counting sort, heapsort), hash tables, binary heaps and Huffman trees (from `refs/exam2notes.txt` and the Exam 3 sample in `refs/`). **Exam 2** covers lists, Big-O, trees, circular arrays and Huffman trees. Built like `linux_tools/linear-algebra-lab`.
 
 ```
 npm install
@@ -9,7 +9,19 @@ npm test         # checks the printed answers and samples every generator
 npm run build    # static dist/ folder
 ```
 
-## Pages
+## Exam 3 pages
+
+- **Study Guide**: every bullet from `refs/exam2notes.txt` answered, with figures and links to the pages below.
+- **Hash Tables** (Learn): animated insert/find/remove with chaining, linear probing, quadratic probing and double hashing; the h(k) and probe formula for every step, probe order under each slot, clusters marked, NIL vs DELETE, a load-factor meter with expected probes, and animated rehashing. Demos for primary clustering, secondary clustering and why DELETE ≠ NIL. “Your turn” has you click every slot a probe examines.
+- **Binary Heaps** (Learn): the heap as a tree and as its array, with nodes sliding during percolate-up/down; insert, extract-max/min, change-key, build-heap and heapsort, max or min, with the pseudo-code line highlighted. “Your turn” has you click each swap.
+- **Sorting** (Learn): merge sort and quicksort (Lomuto) with the live runtime stack and a recursion tree that grows as calls are made; counting sort with the A / C / B arrays.
+- **Exam 3 Sample (Spring 2026)**: questions 1–15 and 26–28 word for word from `refs/…Exam-3-questions-Mike.pdf`, answers from the highlighted key, each with a worked solution and figures. Questions 16–25 (Graphs, General Balancing Trees) are struck through in both PDFs, so they are on a separate **Struck Questions 16–25** page.
+- **New Exam 3 Practice**: fresh questions in the sample's proportions. 🎲 makes a new set.
+- **Drills**: recursion, sorting, hash tables, heaps, Huffman (Exam 3 style mixed with the Exam 2 generator), and mixed.
+
+Conventions used by Exam 3 questions (each question states its own): heap root at index 0; h(k) = k mod m; quadratic probe (h + i²) mod m; double hashing h₂(k) = R − (k mod R) with R the largest prime < m; chaining inserts at the front; quicksort uses the Lomuto partition with pivot = last element; merge sort mid = ⌊(lo + hi)/2⌋.
+
+## Exam 2 pages
 
 - **Practice Exam (Spring 2026)**: the 27 sample-exam questions word for word, with the highlighted answers from `../CS310-Exam-2-Spring-2026-solution.pdf`.
 - **New Practice Exam**: 27 fresh questions in the same style, from every topic. 🎲 makes a new set.
@@ -24,6 +36,8 @@ npm run build    # static dist/ folder
 Questions state their conventions (root at index 0 or 1; circular queue with a count or with one empty slot; height counted in nodes or edges), because the course's convention wasn't confirmed.
 
 ## Code
+
+- Exam 3: `src/lib/printed3.ts` (the sample exam), `src/lib/hash.ts`, `src/lib/heap.ts`, `src/lib/sort.ts` (the mechanics, shared by questions and animations), `src/lib/hashAnim.ts`, `src/lib/gen/{recursion,sorting,hashing,heaps,huffman3}.ts`, `newExam3()` in `src/lib/exam.ts`.
 
 - `src/lib/printed.ts`: the sample exam. `src/lib/gen/*.ts`: one generator per topic (a bank of fixed concept questions plus randomized ones). `src/lib/exam.ts`: assembles a new exam.
 - `src/lib/bst.ts`: BST insert/remove/traversals/shape tests and array layout, which the tree questions are computed from.

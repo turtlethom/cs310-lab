@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { build, height, inorder, isBalanced, isComplete, isFull, isPerfect, postorder, preorder, remove, toArray } from './bst';
 import { PRINTED, PRINTED_TOTAL } from './printed';
-import { GENERATORS, newExam } from './exam';
+import { EXAM3_GENERATORS, GENERATORS, newExam, newExam3 } from './exam';
 import { buildHuffman } from './gen/huffman';
-import type { Question, Topic } from './types';
+import type { OpenCell, Question, Topic } from './types';
 
 function wellFormed(q: Question) {
   expect(q.options.length).toBeGreaterThanOrEqual(2);
@@ -70,7 +70,7 @@ describe('huffman', () => {
 describe('generators', () => {
   for (const t of Object.keys(GENERATORS) as Topic[]) {
     it(`${t}: 1500 samples are well-formed`, () => {
-      for (let i = 0; i < 1500; i++) wellFormed(GENERATORS[t]());
+      for (let i = 0; i < 1500; i++) wellFormed(GENERATORS[t]!());
     });
   }
   it('new exam: 27 questions, ~100 points', () => {
@@ -236,5 +236,134 @@ describe('huffman animation', () => {
     const { codes } = HA.buildSteps(f);
     expect(HA.totalBits(f, codes)).toBe(224);
     expect(codes.f).toBe('0');
+  });
+});
+
+// ---------------- Exam 3 ----------------
+import { PRINTED3, PRINTED3_ALL, PRINTED3_STRUCK } from './printed3';
+import * as HT from './hash';
+import * as HP from './heap';
+import * as SO from './sort';
+
+describe('exam 3 sample', () => {
+  it('has all 28 questions, numbered 1–28, matching the highlighted key', () => {
+    expect(PRINTED3_ALL.map((q) => q.num)).toEqual(Array.from({ length: 28 }, (_, i) => i + 1));
+    expect(PRINTED3_ALL.reduce((s, q) => s + q.points, 0)).toBe(100);
+    const letters = PRINTED3_ALL.map((q) => q.answer.map((a) => 'ABCDE'[a]).join(''));
+    expect(letters).toEqual(['B', 'C', 'AB', 'B', 'AC', 'C', 'B', 'BCD', 'C', 'BCD', 'B', 'B', 'A', 'AC', 'CDE', 'AD', 'B', 'C', 'A', 'CD', 'A', 'C', 'A', 'D', 'A', 'B', 'C', 'A']);
+    PRINTED3_ALL.forEach(wellFormed);
+  });
+  it('splits into the 18 questions on the exam (70 pts) and the 10 struck ones (30 pts)', () => {
+    expect(PRINTED3.length).toBe(18);
+    expect(PRINTED3.reduce((s, q) => s + q.points, 0)).toBe(70);
+    expect(PRINTED3_STRUCK.map((q) => q.num)).toEqual([16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
+  });
+  it('Q15: 75 can only go where 50 has no ancestor relationship', () => {
+    expect(HP.ancestors(3)).toEqual([1, 0]);
+  });
+});
+
+describe('exam 3 generators', () => {
+  for (const t of Object.keys(EXAM3_GENERATORS) as Topic[]) {
+    it(`${t}: 1500 samples are well-formed`, () => {
+      for (let i = 0; i < 1500; i++) wellFormed(EXAM3_GENERATORS[t]!());
+    });
+  }
+  it('new exam 3: well-formed, ~85 points', () => {
+    for (let i = 0; i < 100; i++) {
+      const e = newExam3();
+      e.forEach(wellFormed);
+      const pts = e.reduce((s, q) => s + q.points, 0);
+      expect(pts).toBeGreaterThan(70);
+      expect(pts).toBeLessThan(110);
+    }
+  });
+});
+
+describe('hash tables', () => {
+  it('probe formulas', () => {
+    expect(HT.sequence('linear', 25, 11, 4)).toEqual([3, 4, 5, 6]);
+    expect(HT.sequence('quadratic', 25, 11, 4)).toEqual([3, 4, 7, 1]);
+    // h2(25) = 7 - 25 % 7 = 3
+    expect(HT.sequence('double', 25, 11, 4)).toEqual([3, 6, 9, 1]);
+    expect(HT.sequence('quadratic', 0, 8, 8)).toEqual([0, 1, 4, 1, 0, 1, 4, 1]);
+  });
+  it('insert/find/remove keep every live key findable (DELETE markers)', () => {
+    for (const method of ['linear', 'quadratic', 'double'] as const) {
+      for (let n = 0; n < 300; n++) {
+        let cells: OpenCell[] = Array(11).fill(null);
+        const live = new Set<number>();
+        for (let k = 0; k < 20; k++) {
+          const key = 1 + Math.floor(Math.random() * 60);
+          if (Math.random() < 0.6 && !live.has(key) && live.size < 5) {
+            const r = HT.insertOpen(cells, key, method);
+            if (r.at >= 0) {
+              cells = r.cells;
+              live.add(key);
+            }
+          } else if (live.size) {
+            const v = [...live][Math.floor(Math.random() * live.size)];
+            cells = HT.removeOpen(cells, v, method).cells;
+            live.delete(v);
+          }
+          for (const v of live) expect(cells[HT.findOpen(cells, v, method).at]).toBe(v);
+        }
+      }
+    }
+  });
+  it('chaining puts the newest key first', () => {
+    expect(HT.buildChains([3, 8, 13], 5)[3]).toEqual([13, 8, 3]);
+    expect(HT.nextPrime(22)).toBe(23);
+  });
+});
+
+describe('heaps', () => {
+  it('operations keep the heap property and the same values', () => {
+    for (let n = 0; n < 300; n++) {
+      const vals = [...new Set(Array.from({ length: 1 + (n % 12) }, () => Math.floor(Math.random() * 100)))];
+      for (const kind of ['max', 'min'] as const) {
+        const b = HP.buildHeap(vals, kind).result;
+        expect(HP.isHeap(b, kind)).toBe(true);
+        expect([...b].sort((x, y) => x - y)).toEqual([...vals].sort((x, y) => x - y));
+        expect(HP.isHeap(HP.buildByInserts(vals, kind), kind)).toBe(true);
+        const ins = HP.insert(b, 500, kind).result;
+        expect(HP.isHeap(ins, kind)).toBe(true);
+        const ex = HP.extract(b, kind);
+        expect(HP.isHeap(ex.result, kind)).toBe(true);
+        expect(ex.result.length).toBe(b.length - 1);
+        const i = Math.floor(Math.random() * b.length);
+        expect(HP.isHeap(HP.changeKey(b, i, Math.floor(Math.random() * 100), kind).result, kind)).toBe(true);
+      }
+      expect(HP.heapsort(vals, 'max').result).toEqual([...vals].sort((x, y) => x - y));
+      expect(HP.heapsort(vals, 'min').result).toEqual([...vals].sort((x, y) => y - x));
+    }
+  });
+  it('build-heap textbook example', () => {
+    expect(HP.buildHeap([4, 1, 3, 2, 16, 9, 10, 14, 8, 7], 'max').result).toEqual([16, 14, 10, 8, 7, 9, 3, 2, 4, 1]);
+  });
+});
+
+describe('sorting traces', () => {
+  it('sort correctly and keep the stack balanced', () => {
+    for (let n = 0; n < 300; n++) {
+      const vals = Array.from({ length: 1 + (n % 11) }, () => Math.floor(Math.random() * 10));
+      const want = [...vals].sort((a, b) => a - b);
+      const m = SO.mergeSortTrace(vals);
+      expect(m.result).toEqual(want);
+      expect(m.steps[m.steps.length - 1].stack).toEqual([]);
+      const q = SO.quickSortTrace(vals);
+      expect(q.result).toEqual(want);
+      expect(SO.countingSortTrace(vals).result).toEqual(want);
+    }
+  });
+  it('Lomuto partition (CLRS example)', () => {
+    const a = [2, 8, 7, 1, 3, 5, 6, 4];
+    expect(SO.partition(a, 0, 7)).toBe(3);
+    expect(a).toEqual([2, 1, 3, 4, 7, 5, 6, 8]);
+  });
+  it('counting sort (CLRS example)', () => {
+    const t = SO.countingSortTrace([2, 5, 3, 0, 2, 3, 0, 3], 5);
+    expect(t.histogram).toEqual([2, 0, 2, 3, 0, 1]);
+    expect(t.prefix).toEqual([2, 2, 4, 7, 7, 8]);
   });
 });

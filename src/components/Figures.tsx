@@ -1,4 +1,4 @@
-import type { Figure, Key, TreeNode } from '../lib/types';
+import type { Figure, Key, OpenCell, TreeNode } from '../lib/types';
 
 type Placed = { n: TreeNode; x: number; y: number; w: number };
 
@@ -91,6 +91,94 @@ export function ArrayFigure({ cells, marks = {}, caption }: { cells: (Key | null
   );
 }
 
+export function TableFigure({ head, rows, caption }: { head?: string[]; rows: string[][]; caption?: string }) {
+  return (
+    <figure className="figure">
+      <table className="ftable">
+        {head && (
+          <thead>
+            <tr>
+              {head.map((h, i) => (
+                <th key={i}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+        )}
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((c, j) => (
+                <td key={j}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+export function HashFigure({ chains, cells, highlight = [], caption }: { chains?: Key[][]; cells?: OpenCell[]; highlight?: number[]; caption?: string }) {
+  const n = chains ? chains.length : cells!.length;
+  return (
+    <figure className="figure">
+      <div className="hfig">
+        {Array.from({ length: n }, (_, i) => {
+          const hl = highlight.includes(i);
+          if (chains)
+            return (
+              <div className="hrow" key={i}>
+                <span className="hidx">{i}</span>
+                <span className={`hbucket${hl ? ' on' : ''}`}>{chains[i].length ? '•' : '/'}</span>
+                {chains[i].map((k, j) => (
+                  <span key={j} className="hchain">
+                    <span className="harrow">→</span>
+                    <span className="hlink">{k}</span>
+                  </span>
+                ))}
+              </div>
+            );
+          const c = cells![i];
+          return (
+            <div className="hrow" key={i}>
+              <span className="hidx">{i}</span>
+              <span className={`hcell${c === null ? ' nil' : c === 'DEL' ? ' del' : ''}${hl ? ' on' : ''}`}>{c === null ? '' : c === 'DEL' ? 'DEL' : c}</span>
+            </div>
+          );
+        })}
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** A heap as a tree (key = index, so equal values are fine) above its array. */
+export function heapTree(arr: number[], i = 0): TreeNode | null {
+  if (i >= arr.length) return null;
+  return { key: i, label: String(arr[i]), left: heapTree(arr, 2 * i + 1), right: heapTree(arr, 2 * i + 2) };
+}
+
+export function HeapFigure({ arr, highlight = [], caption }: { arr: number[]; highlight?: number[]; caption?: string }) {
+  return (
+    <div>
+      <TreeFigure root={heapTree(arr)} highlight={highlight} />
+      <ArrayFigure cells={arr} marks={Object.fromEntries(highlight.map((h) => [h, '▲']))} caption={caption} />
+    </div>
+  );
+}
+
 export function FigureView({ f }: { f: Figure }) {
-  return f.kind === 'tree' ? <TreeFigure {...f} /> : <ArrayFigure {...f} />;
+  switch (f.kind) {
+    case 'tree':
+      return <TreeFigure {...f} />;
+    case 'array':
+      return <ArrayFigure {...f} />;
+    case 'table':
+      return <TableFigure {...f} />;
+    case 'hash':
+      return <HashFigure {...f} />;
+    case 'heap':
+      return <HeapFigure {...f} />;
+  }
 }

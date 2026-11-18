@@ -207,7 +207,7 @@ export function ExamPage({ title, subtitle, slot, makeQuestions, regenerable }: 
       {showQs &&
         qs.map((q, i) =>
           onlyMissed && mode === 'graded' && credit(q, st[i].picked) === 1 ? null : (
-            <QuestionCard key={q.id} q={q} n={i + 1} state={st[i]} mode={mode} onChange={(s) => setSt((all) => all.map((x, j) => (j === i ? s : x)))} />
+            <QuestionCard key={q.id} q={q} n={q.num ?? i + 1} state={st[i]} mode={mode} onChange={(s) => setSt((all) => all.map((x, j) => (j === i ? s : x)))} />
           ),
         )}
 

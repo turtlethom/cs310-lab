@@ -18,7 +18,8 @@ import {
 } from '../lib/huffAnim';
 import { choices, pick, randInt, shuffle } from '../lib/util';
 
-const PRESETS = ['abracadabra', 'mississippi river', 'a:5 b:9 c:12 d:13 e:16 f:45', 'A:1 B:1 C:2 D:3 E:5'];
+const PRESETS = ['L:20 M:10 N:7 O:12 P:6 Q:35 R:2 S:8', 'abracadabra', 'mississippi river', 'a:5 b:9 c:12 d:13 e:16 f:45', 'A:1 B:1 C:2 D:3 E:5'];
+const PRESET_NAMES: Record<string, string> = { 'L:20 M:10 N:7 O:12 P:6 Q:35 R:2 S:8': 'Exam 3 Q27 (percentages)' };
 
 const SPEEDS = [
   { name: 'slow', ms: 2800 },
@@ -148,7 +149,7 @@ export function HuffmanPage() {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(1);
-  const [word, setWord] = useState('abra');
+  const [word, setWord] = useState('QLR');
   const [bitsIn, setBitsIn] = useState('');
   const [err, setErr] = useState('');
   const [tab, setTab] = useState<'watch' | 'try'>('watch');
@@ -396,7 +397,7 @@ export function HuffmanPage() {
               <span>Examples:</span>
               {PRESETS.map((p) => (
                 <button key={p} className="chip" onClick={() => (setText(p), build(p))}>
-                  {p}
+                  {PRESET_NAMES[p] ?? p}
                 </button>
               ))}
             </div>
