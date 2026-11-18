@@ -66,7 +66,7 @@ function openWalk(st: HState, k: number, op: 'insert' | 'find' | 'remove'): { st
       cells[j] = 'DEL';
       const next = { ...st, cells };
       steps.push({ st, cur: j, curKind: 'hit', trail: [...trail], formula: f, msg: `${pre}Found ${k} in slot ${j}.` });
-      steps.push({ st: next, cur: j, curKind: 'del', trail: [...trail], formula: f, msg: `Replace it with a DELETE marker, not NIL: other keys may have probed past this slot, and find() must keep going when it sees DELETE.` });
+      steps.push({ st: next, cur: j, curKind: 'del', trail: [...trail], formula: f, msg: `Replace it with an empty-after-removal (DELETE) marker, not empty-from-start: other keys may have probed past this slot, and find() must keep going when it sees empty-after-removal.` });
       return { steps, result: next };
     }
     if (c === null) {
@@ -75,16 +75,16 @@ function openWalk(st: HState, k: number, op: 'insert' | 'find' | 'remove'): { st
         const cells = [...st.cells];
         cells[at] = k;
         const next = { ...st, cells };
-        steps.push({ st, cur: j, curKind: 'stop', trail: [...trail], formula: f, msg: `${pre}Slot ${j} is NIL (never used)${firstDel >= 0 ? `, so ${k} is definitely not in the table. Reuse the first DELETE slot we passed, slot ${firstDel}.` : '. Empty — put the key here.'}` });
+        steps.push({ st, cur: j, curKind: 'stop', trail: [...trail], formula: f, msg: `${pre}Slot ${j} is empty-from-start (never used)${firstDel >= 0 ? `, so ${k} is definitely not in the table. Reuse the first empty-after-removal slot we passed, slot ${firstDel}.` : '. Empty — put the key here.'}` });
         steps.push({ st: next, cur: at, curKind: 'write', trail: [...trail], formula: f, msg: `${k} stored in slot ${at}${trail.length > 1 ? ` after ${trail.length} probes (${trail.length - 1} collision${trail.length > 2 ? 's' : ''})` : ''}. λ = ${count(next)}/${m}.` });
         return { steps, result: next };
       }
-      steps.push({ st, cur: j, curKind: 'stop', trail: [...trail], formula: f, msg: `${pre}Slot ${j} is NIL (never used). If ${k} were in the table, it would have been placed here or earlier on this path. Not found — stop. (${i + 1} probe${i ? 's' : ''})` });
+      steps.push({ st, cur: j, curKind: 'stop', trail: [...trail], formula: f, msg: `${pre}Slot ${j} is empty-from-start (never used). If ${k} were in the table, it would have been placed here or earlier on this path. Not found — stop. (${i + 1} probe${i ? 's' : ''})` });
       return { steps, result: st };
     }
     if (c === 'DEL') {
       if (op === 'insert' && firstDel < 0) firstDel = j;
-      steps.push({ st, cur: j, curKind: 'check', trail: [...trail], formula: f, msg: `${pre}Slot ${j} is DELETE (a key used to be here). ${op === 'insert' ? 'Remember it as a reusable slot, but keep probing to make sure ' + k + ' isn’t further along.' : 'Don’t stop: keys inserted after it may be further along. Keep probing.'}` });
+      steps.push({ st, cur: j, curKind: 'check', trail: [...trail], formula: f, msg: `${pre}Slot ${j} is empty-after-removal (a key used to be here). ${op === 'insert' ? 'Remember it as a reusable slot, but keep probing to make sure ' + k + ' isn’t further along.' : 'Don’t stop: keys inserted after it may be further along. Keep probing.'}` });
       continue;
     }
     steps.push({ st, cur: j, curKind: 'check', trail: [...trail], formula: f, msg: `${pre}Slot ${j} holds ${c} → collision, try the next probe.` });
@@ -93,10 +93,10 @@ function openWalk(st: HState, k: number, op: 'insert' | 'find' | 'remove'): { st
     const cells = [...st.cells];
     cells[firstDel] = k;
     const next = { ...st, cells };
-    steps.push({ st: next, cur: firstDel, curKind: 'write', trail, msg: `No NIL slot on the path, but we passed a DELETE slot: ${k} goes into slot ${firstDel}.` });
+    steps.push({ st: next, cur: firstDel, curKind: 'write', trail, msg: `No empty-from-start slot on the path, but we passed an empty-after-removal slot: ${k} goes into slot ${firstDel}.` });
     return { steps, result: next };
   }
-  steps.push({ st, trail, msg: op === 'insert' ? `Gave up after ${m} probes: ${METHOD_NAMES[method]} never reached an empty slot${method === 'quadratic' ? ' — quadratic probing does not visit every index (exam Q7). Keep λ ≤ ½ and m prime.' : '. Time to rehash.'}` : `Checked ${m} slots without finding ${k} or a NIL slot: not found.` });
+  steps.push({ st, trail, msg: op === 'insert' ? `Gave up after ${m} probes: ${METHOD_NAMES[method]} never reached an empty slot${method === 'quadratic' ? ' — quadratic probing does not visit every index (exam Q7). Keep λ ≤ ½ and m prime.' : '. Time to rehash.'}` : `Checked ${m} slots without finding ${k} or an empty-from-start slot: not found.` });
   return { steps, result: st };
 }
 
@@ -118,7 +118,7 @@ function chainWalk(st: HState, k: number, op: 'insert' | 'find' | 'remove'): { s
       if (op === 'remove') {
         const chains = st.chains.map((c, i) => (i === b ? c.filter((x) => x !== k) : c));
         const next = { ...st, chains };
-        steps.push({ st: next, cur: b, curKind: 'del', formula: f, msg: `Unlink the node from the list. No DELETE marker needed in chaining.` });
+        steps.push({ st: next, cur: b, curKind: 'del', formula: f, msg: `Unlink the node from the list. No empty-after-removal marker needed in chaining.` });
         return { steps, result: next };
       }
       return { steps, result: st };
@@ -142,7 +142,7 @@ export function rehash(st: HState): { steps: HStep[]; result: HState } {
   const m2 = nextPrime(2 * st.m);
   const keys = liveInOrder(st);
   let next = empty(st.mode, m2);
-  const steps: HStep[] = [{ st: next, msg: `Rehash: new size = smallest prime ≥ 2·${st.m} = ${m2}. Start from an all-NIL table, then re-insert the ${keys.length} live key${keys.length === 1 ? '' : 's'} one by one (in old-table order)${st.mode !== 'chain' && dels(st) ? `. The ${dels(st)} DELETE marker${dels(st) > 1 ? 's are' : ' is'} simply dropped` : ''}.` }];
+  const steps: HStep[] = [{ st: next, msg: `Rehash: new size = smallest prime ≥ 2·${st.m} = ${m2}. Start from a table where every slot is empty-from-start, then re-insert the ${keys.length} live key${keys.length === 1 ? '' : 's'} one by one (in old-table order)${st.mode !== 'chain' && dels(st) ? `. The ${dels(st)} empty-after-removal (DELETE) marker${dels(st) > 1 ? 's are' : ' is'} simply dropped` : ''}.` }];
   for (const k of keys) {
     const r = run(next, k, 'insert');
     const placed = r.steps[r.steps.length - 1];

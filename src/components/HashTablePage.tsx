@@ -182,7 +182,7 @@ export function HashTablePage() {
       const rm = run(s0, 25, 'remove');
       const f = run(rm.result, 36, 'find');
       setSt(f.result);
-      p.play([{ st: s0, msg: 'Tombstone demo: 14, 25, 36 all hash to 3, so they sit in slots 3, 4, 5. Now remove(25) and then find(36).' }, ...rm.steps, ...f.steps, { st: f.result, msg: 'If remove had set slot 4 back to NIL, find(36) would have stopped at slot 4 and wrongly said “not found”. That is why there are two kinds of empty.' }]);
+      p.play([{ st: s0, msg: 'Two-empties demo: 14, 25, 36 all hash to 3, so they sit in slots 3, 4, 5. Now remove(25) and then find(36).' }, ...rm.steps, ...f.steps, { st: f.result, msg: 'If remove had set slot 4 back to empty-from-start, find(36) would have stopped at slot 4 and wrongly said “not found”. That is why there are two kinds of empty.' }]);
     } else {
       const size = m;
       const keys = distinct(Math.floor(size * 0.55), 1, 99);
@@ -227,7 +227,7 @@ export function HashTablePage() {
       n === 0
         ? `Start at the home slot: h(${ch.key}) = ${ch.key} mod ${ch.st.m}.`
         : prev === 'DEL' && ch.op === 'find'
-          ? `A DELETE slot doesn’t stop a find. Next probe (i = ${n}): ${f.replace(/= \d+$/, '= ?')}`
+          ? `An empty-after-removal slot doesn’t stop a find. Next probe (i = ${n}): ${f.replace(/= \d+$/, '= ?')}`
           : `Probe i = ${n}: ${f.replace(/= \d+$/, '= ?')}`,
     );
   };
@@ -243,7 +243,7 @@ export function HashTablePage() {
     <div className="page wide">
       <header className="page-head">
         <h1>Hash Tables</h1>
-        <p className="muted">Watch keys get hashed, collide, and find a home — with chaining and the three open-addressing strategies. See clusters form, tombstones at work, and rehashing.</p>
+        <p className="muted">Watch keys get hashed, collide, and find a home — with chaining and the three open-addressing strategies. See clusters form, empty-from-start vs empty-after-removal slots at work, and rehashing.</p>
       </header>
 
       <div className="card explain">
@@ -256,7 +256,7 @@ export function HashTablePage() {
             <b>Chaining</b>: each slot is a linked list; colliding keys share it. Load factor λ = N/m can exceed 1.
           </li>
           <li>
-            <b>Open addressing</b>: every key lives in the array; on a collision follow a <b>probe sequence</b> to another slot. λ ≤ 1 always, and removal needs <b>DELETE</b> markers.
+            <b>Open addressing</b>: every key lives in the array; on a collision follow a <b>probe sequence</b> to another slot. λ ≤ 1 always, and removal leaves <b>empty-after-removal</b> (DELETE) markers.
           </li>
         </ul>
       </div>
@@ -325,7 +325,7 @@ export function HashTablePage() {
                 Secondary clustering
               </button>
               <button className="chip" onClick={() => demo('tomb')}>
-                Why DELETE ≠ NIL
+                Why empty-after-removal ≠ empty-from-start
               </button>
             </div>
             {err && <p className="nudge">{err}</p>}
@@ -342,7 +342,7 @@ export function HashTablePage() {
               <div className="msg">{step.msg}</div>
               <PlayerBar p={p} />
               <p className="muted small legend-list">
-                <span className="sw2 nil" /> NIL (empty from start) <span className="sw2 del" /> DELETE (empty after removal) <span className="sw2 check" /> probed <span className="sw2 write" /> written / found
+                <span className="sw2 nil" /> empty-from-start (NIL) <span className="sw2 del" /> empty-after-removal (DELETE) <span className="sw2 check" /> probed <span className="sw2 write" /> written / found
                 {shown.mode !== 'chain' && ' · small numbers under a slot = probe order'}
               </p>
             </>
@@ -384,7 +384,7 @@ export function HashTablePage() {
             </div>
             {shown.mode !== 'chain' && dels(shown) > 0 && (
               <p className="small">
-                + {dels(shown)} DELETE slot{dels(shown) > 1 ? 's' : ''}: searches see λ ≈ {lamAll.toFixed(2)}
+                + {dels(shown)} empty-after-removal slot{dels(shown) > 1 ? 's' : ''}: searches see λ ≈ {lamAll.toFixed(2)}
               </p>
             )}
             <p className="small">Expected cost of an unsuccessful find: {exp}</p>
@@ -406,8 +406,8 @@ export function HashTablePage() {
               <li>Hash function: key → index, O(1). Good = deterministic + uniform spread. Bad → everything collides → O(N).</li>
               <li>Prime m stops keys with common factors from piling up.</li>
               <li>Linear → primary clustering. Quadratic → secondary clustering (same home ⇒ same path) and may miss empty slots. Double hashing ≈ uniform hashing.</li>
-              <li>find skips DELETE, stops at NIL. insert may reuse DELETE.</li>
-              <li>Aging: DELETEs pile up → searches slow down → rehash.</li>
+              <li>find skips empty-after-removal, stops at empty-from-start. insert may reuse either kind of empty.</li>
+              <li>Aging: empty-after-removal slots pile up → searches slow down → rehash.</li>
               <li>Rehash: new m ≈ next prime ≥ 2m, re-insert every key (indices change).</li>
               <li>Chaining: avg chain = λ, insert O(1), find O(1 + λ).</li>
             </ul>

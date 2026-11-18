@@ -14,6 +14,7 @@ import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
 import { BuildQuickPage } from './components/build/BuildQuickPage';
 import { BuildMergePage } from './components/build/BuildMergePage';
+import { BuildHashPage } from './components/build/BuildHashPage';
 import { PRINTED } from './lib/printed';
 import { PRINTED3, PRINTED3_STRUCK } from './lib/printed3';
 import { EXAM3_GENERATORS, GENERATORS, mixedGenerator, mixedGenerator3, newExam, newExam3 } from './lib/exam';
@@ -46,7 +47,7 @@ const BLURBS: Partial<Record<Topic, string>> = {
 const DRILLS3: { t: Topic; sub: string; blurb: string }[] = [
   { t: 'recursion', sub: 'base cases, tail calls, stack depth', blurb: 'Trace recursive functions, count calls and stack frames, spot tail recursion, and find the O() of recursive code.' },
   { t: 'sorting', sub: 'partition, merge, counting, heapsort', blurb: 'Lomuto partitions, merge order and the runtime stack, counting-sort arrays, heapsort rounds, and the properties of each sort.' },
-  { t: 'hashing', sub: 'probing, chaining, DELETE, rehash', blurb: 'Insert with linear/quadratic/double hashing, probe sequences, finds past DELETE markers, chains, load factor and rehashing — plus every concept from the notes.' },
+  { t: 'hashing', sub: 'probing, the two empties, rehash', blurb: 'Insert with linear/quadratic/double hashing, probe sequences, finds past empty-after-removal (DELETE) slots, reusing them on insert, chains, load factor and rehashing — plus every concept from the notes.' },
   { t: 'heaps', sub: 'insert, extract, build, change-key', blurb: 'Insert / extract / build-heap / change-key results, index arithmetic, valid heaps, where values can be, and the O() of every operation.' },
   { t: 'huffman', sub: 'purpose, first merge, shape', blurb: 'Exam 3 style (purpose, first merge from a percentage table, tree shape) mixed with codes, total bits and decoding.' },
 ];
@@ -63,6 +64,7 @@ const PAGES: Page[] = [
   { id: 'heapanim', title: 'Binary Heaps', sub: 'tree + array, percolate, heapsort', group: 'Exam 3 · Learn', el: () => <HeapPage /> },
   { id: 'sortanim', title: 'Sorting', sub: 'merge, quick, counting + stack', group: 'Exam 3 · Learn', el: () => <SortingPage /> },
   { id: 'huffanim', title: 'Huffman Trees', sub: 'animated build (Exams 2 & 3)', group: 'Exam 3 · Learn', el: () => <HuffmanPage /> },
+  { id: 'buildhash', title: 'Build: Hash Tables', sub: 'empty-from-start vs after-removal', group: 'Exam 3 · Build It', el: () => <BuildHashPage /> },
   { id: 'buildheap', title: 'Build: Heaps', sub: 'insert, extract, array → tree, Q15', group: 'Exam 3 · Build It', el: () => <BuildHeapPage /> },
   { id: 'buildhuff', title: 'Build: Huffman Tree', sub: 'pick every merge yourself', group: 'Exam 3 · Build It', el: () => <BuildHuffPage /> },
   { id: 'buildquick', title: 'Build: Quicksort', sub: 'be the partition loop', group: 'Exam 3 · Build It', el: () => <BuildQuickPage /> },

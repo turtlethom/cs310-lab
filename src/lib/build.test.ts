@@ -4,6 +4,8 @@ import * as SO from './sort';
 import * as BH from './build/heap';
 import * as BF from './build/huff';
 import * as BS from './build/sort';
+import * as BHa from './build/hash';
+import * as HT from './hash';
 import { codesOf, parseInput, totalBits, buildSteps } from './huffAnim';
 import { distinct, randInt } from './util';
 import type { Mcq } from './build/quiz';
@@ -151,5 +153,45 @@ describe('build-it sorting', () => {
     const s = BS.startMerge([5, 3, 3, 1, 4]);
     expect(BS.mCheck(s, { t: 'split', g: 2 })).toMatch(/mid/);
     expect(BS.mCheck(s, { t: 'split', g: 3 })).toBeNull();
+  });
+});
+
+describe('build-it hash tables (the two empties)', () => {
+  it('every scenario exercises each rule, and perfect play matches hash.ts', () => {
+    for (const method of ['linear', 'quadratic', 'double'] as const)
+      for (const m of [11, 13])
+        for (let r = 0; r < 60; r++) {
+          let s = BHa.makeHashTask(method, m);
+          const [rem, fnd, miss, ins] = s.ops.map((o) => o.key);
+          const delSlot = s.cells.indexOf(rem);
+          const afterRemove = HT.removeOpen(s.cells, rem, s.method, s.R).cells;
+          for (let g = 0; !s.done && g < 200; g++) {
+            const mv = BHa.hExpected(s);
+            expect(BHa.hCheck(s, mv)).toBeNull();
+            s = BHa.hApply(s, mv);
+          }
+          expect(s.done).toBe(true);
+          const [r1, r2, r3, r4] = s.results;
+          expect(r1.at).toBe(delSlot);
+          expect(r2.at).toBe(HT.findOpen(afterRemove, fnd, s.method, s.R).at);
+          expect(r2.at).toBeGreaterThanOrEqual(0);
+          expect(r3.at).toBe(-1);
+          expect(r3.probes).toBe(HT.findOpen(afterRemove, miss, s.method, s.R).probes.length);
+          expect(r4.at).toBe(delSlot); // insert reuses the empty-after-removal slot
+          expect(s.cells[delSlot]).toBe(ins);
+          BHa.hashFollowups(s).forEach(goodMcq);
+        }
+  });
+  it('nudges: stopping at DEL, and leaving empty-from-start on remove', () => {
+    let s = BHa.makeHashTask('linear', 11);
+    // walk remove() up to the key, then try the wrong kind of empty
+    while (BHa.hExpected(s) === 'next') s = BHa.hApply(s, 'next');
+    expect(BHa.hExpected(s)).toBe('markDel');
+    expect(BHa.hCheck(s, 'markNil')).toMatch(/empty-after-removal/);
+    s = BHa.hApply(s, 'markDel');
+    // the find that passes the DEL slot: claiming "not found" there is nudged
+    const del = s.cells.indexOf('DEL');
+    while (BHa.curSlot(s) !== del) s = BHa.hApply(s, BHa.hExpected(s));
+    expect(BHa.hCheck(s, 'notfound')).toMatch(/Keep going/);
   });
 });

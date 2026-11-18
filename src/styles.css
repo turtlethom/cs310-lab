@@ -596,3 +596,30 @@ sub { font-size: 0.75em; }
 .hpnode.empty.wrong circle { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 3; stroke-dasharray: none; }
 .build-mcq button.opt.key { background: var(--ok-soft); border-color: var(--ok); }
 .build-mcq button.opt.wrongpick { background: var(--bad-soft); border-color: var(--bad); }
+
+/* Build: hash tables */
+.bh-table { display: flex; justify-content: center; flex-wrap: nowrap; overflow-x: auto; margin: 12px 0 4px; padding: 4px 4px 0; }
+.bh-col { display: flex; flex-direction: column; align-items: center; flex: 1 1 0; min-width: 34px; max-width: 50px; }
+.bh-cell { width: 100%; height: 44px; border: 1.5px solid var(--text); margin-left: -1.5px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: var(--panel); transition: background 0.3s; }
+.bh-cell.efs { background: var(--panel-2); }
+.bh-cell.ear { background: repeating-linear-gradient(135deg, var(--warn-soft) 0 6px, var(--panel) 6px 12px); }
+.bh-cell.seen { background-color: var(--accent-soft); }
+.bh-cell.key.seen { background: var(--accent-soft); }
+.bh-cell.cur { outline: 3px solid var(--hl); z-index: 1; position: relative; }
+.bh-cell.wrong { outline-color: var(--bad); }
+.bh-tag { font: 600 0.6rem var(--mono); color: var(--muted); }
+.bh-cell.ear .bh-tag { color: var(--warn); }
+.bh-order { font: 600 0.72rem var(--mono); color: var(--hl); min-height: 1.2em; }
+.bh-btn.write { background: var(--ok-soft); border-color: var(--ok); }
+.bh-btn.ear { background: var(--warn-soft); border-color: var(--warn); }
+.bh-btn.efs { background: var(--panel-2); }
+.bh-btn.stop { background: var(--bad-soft); border-color: var(--bad); }
+.sw.bh-efs { background: var(--panel-2); border-color: var(--text); border-radius: 2px; border-width: 1px; }
+.sw.bh-ear { background: var(--warn-soft); border-color: var(--warn); border-radius: 2px; }
+.sw.bh-cur { background: var(--panel); border-color: var(--hl); border-radius: 2px; border-width: 3px; }
+.bh-ops { margin: 0; padding-left: 22px; }
+.bh-ops li { margin: 4px 0; }
+.bh-ops li.on { font-weight: 700; color: var(--hl); }
+.bh-ops li.done { color: var(--muted); }
+.bh-rules td { font-size: 0.8rem; vertical-align: top; }
+.bh-rules th { font-size: 0.7rem; }

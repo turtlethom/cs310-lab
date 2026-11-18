@@ -82,7 +82,7 @@ const SECTIONS: Section[] = [
         a: [
           'Collision = two different keys hash to the same index (unavoidable: more keys than slots).',
           'Chaining: each slot is a linked list; insert at the front in O(1); λ can exceed 1 (Q5).',
-          'Open addressing: every key in the array; on collision follow a probe sequence; λ ≤ 1; removal needs DELETE markers.',
+          'Open addressing: every key in the array; on collision follow a probe sequence; λ ≤ 1; removal leaves empty-after-removal (DELETE) markers.',
         ],
         fig: { kind: 'hash', chains: buildChains([25, 47, 14, 36, 3, 58], 11), caption: 'Chaining, m = 11: 25, 47, 14, 36, 3 and 58 all hash to 3 → one chain (a bad set of keys for this m!).' },
         links: [['Hash Tables page', 'hashanim']],
@@ -104,17 +104,17 @@ const SECTIONS: Section[] = [
         fig: { kind: 'hash', cells: linear, highlight: [3, 4, 5, 6, 7], caption: 'Linear probing, m = 11, inserting 25, 47, 14, 36, 3: all five have home slot 3, so they form one cluster in slots 3–7.' },
       },
       {
-        q: 'NIL (empty from start) vs DELETE (empty after removal), and aging',
+        q: 'Empty-from-start (NIL) vs empty-after-removal (DELETE), and aging',
         a: [
-          'find skips DELETE (a later key may have probed past it) and stops only at NIL. insert may reuse DELETE slots. If remove wrote NIL, keys further along the path would become unfindable.',
-          'Aging: after many inserts/removes, DELETEs clog the table; NIL slots become rare, so unsuccessful searches approach O(m) even with few keys. Fix: rehash.',
+          'find skips empty-after-removal slots (a later key may have probed past them) and stops only at empty-from-start. insert may reuse either kind of empty. If remove wrote empty-from-start, keys further along the path would become unfindable.',
+          'Aging: after many inserts/removes, empty-after-removal slots clog the table; empty-from-start slots become rare, so unsuccessful searches approach O(m) even with few keys. Fix: rehash.',
         ],
-        links: [['Tombstone demo', 'hashanim']],
+        links: [['Two-empties demo', 'hashanim'], ['Build: Hash Tables', 'buildhash']],
       },
       {
         q: 'Table size, growth and rehashing',
         a: [
-          'When λ passes a threshold (≈ ½ for open addressing, ≈ 1 for chaining), allocate about 2m (the next prime) and re-insert every live key. Keys can’t be copied to the same index: h(k) and the probe sequences depend on m, and in open addressing a key’s spot depended on which keys came before it (Q8). DELETEs are dropped.',
+          'When λ passes a threshold (≈ ½ for open addressing, ≈ 1 for chaining), allocate about 2m (the next prime) and re-insert every live key. Keys can’t be copied to the same index: h(k) and the probe sequences depend on m, and in open addressing a key’s spot depended on which keys came before it (Q8). empty-after-removal slots are dropped.',
           'One rehash is O(N), but doubling means it is rare → amortized O(1) per insert.',
         ],
       },

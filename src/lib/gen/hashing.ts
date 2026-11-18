@@ -1,7 +1,8 @@
 import type { OpenCell, Question } from '../types';
-import { buildChains, buildOpen, findOpen, fmtLambda, h2, home, insertOpen, METHOD_NAMES, nextPrime, prevPrime, probeFormula, removeOpen, sequence, type Method } from '../hash';
+import { buildChains, buildOpen, findOpen, fmtLambda, h2, home, insertOpen, METHOD_NAMES, nextPrime, prevPrime, probe, probeFormula, removeOpen, sequence, type Method } from '../hash';
 import { choices, distinct, pick, randInt, uid } from '../util';
 import { makeTopic, type Static } from './common';
+import { makeHashTask } from '../build/hash';
 
 const SIZES = [7, 11, 13];
 const METHODS: Method[] = ['linear', 'quadratic', 'double'];
@@ -124,12 +125,12 @@ function findProbesQuestion(): Question {
       multi: false,
       options,
       answer,
-      hint: 'find() skips over DEL slots (something might have been placed past them) and only stops at the key or at a never-used NIL slot.',
+      hint: 'find() skips over empty-after-removal (DEL) slots (something might have been placed past them) and only stops at the key or at a never-used empty-from-start slot.',
       solution: {
-        why: `If remove(${victim}) had made its slot NIL, find(${target}) would stop there and wrongly report “not found”, because ${target} was placed *after* probing past ${victim}. That is why removal leaves a DELETE marker: find keeps going past it, insert may reuse it.`,
+        why: `If remove(${victim}) had made its slot empty-from-start, find(${target}) would stop there and wrongly report “not found”, because ${target} was placed *after* probing past ${victim}. That is why removal leaves an empty-after-removal (DELETE) marker: find keeps going past it, insert may reuse it.`,
         steps: [...f.probes.map((j, i) => `Probe ${i + 1}: ${probeFormula(method, target, i, m)} → ${cells[j] === 'DEL' ? 'DEL, keep going' : cells[j] === target ? `${target} found ✔` : `${cells[j]}, not it, keep going`}`)],
         answer: `${n}`,
-        next: 'NIL = “nothing was ever here, stop searching”. DEL = “something was here, keep searching”. Insert can write into either.',
+        next: 'Empty-from-start = “nothing was ever here, stop searching”. Empty-after-removal (DEL) = “something was here, keep searching”. Insert can write into either.',
         figures: [tableFig(cells, f.probes)],
       },
     };
@@ -190,7 +191,7 @@ function rehashQuestion(): Question {
       why: 'Rehashing re-inserts every key into the bigger table, because h(k) = k mod m depends on m. Keys cannot be copied to the same index.',
       steps: [`2·${m} = ${2 * m} → next prime ≥ ${2 * m} is ${big}.`, `Old home: ${k} mod ${m} = ${k % m}.`, `New home: ${k} mod ${big} = ${k % big}.`],
       answer: right,
-      next: 'Growth rule: when λ passes the threshold, allocate ≈ 2m (next prime), re-insert all live keys (drop DELETE markers). O(N) for that one insert, amortized O(1).',
+      next: 'Growth rule: when λ passes the threshold, allocate ≈ 2m (next prime), re-insert all live keys (drop empty-after-removal (DELETE) markers). O(N) for that one insert, amortized O(1).',
     },
   };
 }
@@ -251,6 +252,112 @@ function whichMethodQuestion(): Question {
   };
 }
 
+
+// ---------------- the two empties: empty-from-start (NIL) vs empty-after-removal (DELETE) ----------------
+
+const EMPTIES = 'Blank = empty-from-start (NIL, never used). DEL = empty-after-removal (DELETE, a key was removed from there).';
+const fmtCells = (cells: OpenCell[]) => cells.map((c) => (c === null ? '_' : c === 'DEL' ? 'DEL' : String(c))).join(' ');
+
+function twoEmptiesScenario() {
+  const method: Method = pick(['linear', 'linear', 'quadratic']);
+  const t = makeHashTask(method, pick([11, 13]));
+  const [rem, fnd, miss, ins] = t.ops.map((o) => o.key);
+  const after = removeOpen(t.cells, rem, t.method, t.R).cells;
+  return { ...t, rem, fnd, miss, ins, after, slot: t.cells.indexOf(rem) };
+}
+
+function removeResultQuestion(): Question {
+  const x = twoEmptiesScenario();
+  const asNil = x.after.map((c) => (c === 'DEL' ? null : c));
+  // the "shift back" mistake: the key that probed past the removed one slides into its slot
+  const shifted = [...asNil];
+  shifted[x.slot] = x.fnd;
+  shifted[x.cells.indexOf(x.fnd)] = null;
+  const { options, answer } = choices([fmtCells(x.after)], [fmtCells(asNil), fmtCells(shifted), fmtCells(x.cells)], 4);
+  return {
+    id: uid('hashing'),
+    topic: 'hashing',
+    points: 4,
+    prompt: `${conv(x.method, x.m)} The table below was built by inserting ${x.built.join(', ')}. What does it look like after remove(${x.rem})? (_ = empty-from-start, DEL = empty-after-removal)`,
+    figure: tableFig(x.cells, [], 'Before remove'),
+    multi: false,
+    options,
+    answer,
+    hint: 'remove() finds the key with the normal probe sequence, then marks that slot. Which kind of empty does it leave so later searches still work?',
+    solution: {
+      why: `remove(${x.rem}) finds it in slot ${x.slot} and marks that slot empty-after-removal (DELETE). Nothing else moves. ${x.fnd} was placed by probing past slot ${x.slot}; if that slot became empty-from-start, find(${x.fnd}) would stop there and report “not found”.`,
+      steps: [
+        `Probe for ${x.rem}: ${findOpen(x.cells, x.rem, x.method, x.R).probes.join(' → ')} (found in slot ${x.slot}).`,
+        `Slot ${x.slot} becomes DEL (empty-after-removal), not _ (empty-from-start).`,
+        'Open addressing never slides other keys back into the hole: their probe sequences start from their own home slots.',
+      ],
+      answer: fmtCells(x.after),
+      next: 'remove = find + mark empty-after-removal. find skips those marks; insert may reuse them.',
+      figures: [tableFig(x.after, [x.slot], EMPTIES)],
+    },
+  };
+}
+
+function missingFindQuestion(): Question {
+  const x = twoEmptiesScenario();
+  const f = findOpen(x.after, x.miss, x.method, x.R);
+  const n = f.probes.length;
+  const stopAtDel = f.probes.indexOf(x.slot) + 1;
+  const { options, answer } = choices([String(n)], [String(stopAtDel), String(n - 1), String(n + 1), String(x.m)].filter((v) => Number(v) > 0), 4);
+  return {
+    id: uid('hashing'),
+    topic: 'hashing',
+    points: 4,
+    prompt: `${conv(x.method, x.m)} The table was built by inserting ${x.built.join(', ')}, then remove(${x.rem}) was called (table below). ${x.miss} is not in the table. How many slots does find(${x.miss}) examine before it reports “not found”?`,
+    figure: tableFig(x.after, [], EMPTIES),
+    multi: false,
+    options,
+    answer,
+    hint: 'An unsuccessful search can only stop at one kind of empty slot. Which one?',
+    solution: {
+      why: `find(${x.miss}) walks its probe sequence, goes past the empty-after-removal slot ${x.slot} (a key used to be there, so ${x.miss} could be further along), and stops at the first empty-from-start slot.`,
+      steps: f.probes.map((j, i) => `Probe ${i + 1}: ${probeFormula(x.method, x.miss, i, x.m, x.R)} → ${x.after[j] === null ? 'empty-from-start: stop, not found' : x.after[j] === 'DEL' ? 'empty-after-removal: keep going' : `${x.after[j]}: keep going`}`),
+      answer: String(n),
+      next: `Stopping at the DEL slot would give ${stopAtDel}, which is the classic mistake. Unsuccessful searches end only at empty-from-start, which is why aging (fewer and fewer empty-from-start slots) makes them slow.`,
+      figures: [tableFig(x.after, f.probes)],
+    },
+  };
+}
+
+function reuseQuestion(): Question {
+  const x = twoEmptiesScenario();
+  const ins = insertOpen(x.after, x.ins, x.method, x.R);
+  // the mistake: skipping the DELETE slot and taking the first empty-from-start one
+  const nilOnly = (() => {
+    for (let i = 0; i < x.m; i++) {
+      const j = probe(x.method, x.ins, i, x.m, x.R);
+      if (x.after[j] === null) return j;
+    }
+    return -1;
+  })();
+  const homeSlot = home(x.ins, x.m);
+  const wrong = [nilOnly, homeSlot, (x.slot + 1) % x.m, (homeSlot + 1) % x.m].filter((j) => j >= 0 && j !== ins.at).map((j) => `slot ${j}`);
+  const { options, answer } = choices([`slot ${ins.at}`], wrong, 4);
+  return {
+    id: uid('hashing'),
+    topic: 'hashing',
+    points: 4,
+    prompt: `${conv(x.method, x.m)} The table was built by inserting ${x.built.join(', ')}, then remove(${x.rem}) was called (table below). Where does insert(${x.ins}) put ${x.ins}?`,
+    figure: tableFig(x.after, [], EMPTIES),
+    multi: false,
+    options,
+    answer,
+    hint: 'insert() takes the first slot on the probe path that holds no key. Does an empty-after-removal slot count?',
+    solution: {
+      why: `Insert puts the key into the first empty slot of either kind. The empty-after-removal slot ${ins.at} comes first on ${x.ins}'s path, so it is reused. (A careful insert first checks that ${x.ins} isn't already in the table, but the key still goes into that first empty slot.)`,
+      steps: ins.probes.map((j, i) => `Probe ${i + 1}: ${probeFormula(x.method, x.ins, i, x.m, x.R)} → ${x.after[j] === 'DEL' ? 'empty-after-removal: reuse it ✔' : x.after[j] === null ? 'empty-from-start: put it here ✔' : `${x.after[j]}: taken, keep going`}`),
+      answer: `slot ${ins.at}`,
+      next: `Reusing tombstones keeps the table from filling up with them. Skipping it and using slot ${nilOnly} is the trap.`,
+      figures: [tableFig(ins.cells, [ins.at])],
+    },
+  };
+}
+
 const BANK: Static[] = [
   {
     prompt: 'What is *direct indexing* (a direct-address table), and when can we use it?',
@@ -296,7 +403,7 @@ const BANK: Static[] = [
   {
     prompt: 'A hash table stores <key, satellite> pairs. What is the satellite data?',
     right: ['The rest of the record that travels with the key (e.g. a student’s name and GPA stored under their ID); only the key is hashed'],
-    wrong: ['A second hash value used for double hashing', 'The index the key was hashed to', 'The DELETE marker left behind after a removal'],
+    wrong: ['A second hash value used for double hashing', 'The index the key was hashed to', 'The empty-after-removal (DELETE) marker left behind after a removal'],
     hint: 'Think dictionary: you look up a word (key) to get its definition.',
     solution: {
       why: 'Hash tables implement a dictionary: look up a record by its key. The key is hashed to find the slot; the satellite data is just carried along and returned by find().',
@@ -372,33 +479,33 @@ const BANK: Static[] = [
     },
   },
   {
-    prompt: 'Why does an open-addressing hash table need two kinds of “empty” — NIL (empty-from-start) and DELETE (empty-after-removal)?',
+    prompt: 'Why does an open-addressing hash table need two kinds of “empty” — empty-from-start (NIL) and empty-after-removal (DELETE)?',
     right: [
-      'find() must not stop at a slot whose key was removed, since a later key may have probed past it; it stops only at NIL. insert() may reuse either kind.',
+      'find() must not stop at a slot whose key was removed, since a later key may have probed past it; it stops only at empty-from-start. insert() may reuse either kind.',
     ],
     wrong: [
-      'NIL slots can hold keys but DELETE slots can never be reused',
-      'DELETE marks slots that are full; NIL marks slots that are empty',
+      'Empty-from-start slots can hold keys but empty-after-removal slots can never be reused',
+      'Empty-after-removal marks slots that are full; empty-from-start marks slots that are empty',
       'Chaining needs them to know which list nodes were freed',
     ],
     hint: 'Insert a, then b collides with a and goes one slot further. Now remove a. What does find(b) see first?',
     solution: {
-      why: 'Probe sequences link keys together. If removal reset a slot to NIL, every key that had probed past it would become unreachable. A DELETE marker says “keep looking”.',
-      steps: ['find: skip DELETE, stop at NIL or the key.', 'insert: write into the first NIL *or* DELETE slot (after making sure the key isn’t already present).', 'remove: find the key, overwrite with DELETE.'],
+      why: 'Probe sequences link keys together. If removal reset a slot to empty-from-start, every key that had probed past it would become unreachable. An empty-after-removal marker says “keep looking”.',
+      steps: ['find: skip empty-after-removal, stop at empty-from-start or the key.', 'insert: write into the first empty-from-start *or* empty-after-removal slot (after making sure the key isn’t already present).', 'remove: find the key, mark its slot empty-after-removal (DELETE).'],
       answer: 'The first one',
       next: 'Chaining doesn’t need tombstones at all: just unlink the node.',
     },
   },
   {
     prompt: 'An open-addressing table has seen many inserts and removes (“aging”). It holds only a few keys, but find() has become slow. Why, and what fixes it?',
-    right: ['The slots are clogged with DELETE markers, which find() must probe past; rehash into a fresh table (which drops all tombstones)'],
+    right: ['The slots are clogged with empty-after-removal (DELETE) markers, which find() must probe past; rehash into a fresh table (which drops all tombstones)'],
     wrong: ['The hash function wears out; pick a new one', 'The keys have changed; re-sort them', 'Nothing — find() is O(1) regardless of tombstones'],
-    hint: 'What does find() do when it meets a DELETE slot? What is the only thing that stops an unsuccessful search?',
+    hint: 'What does find() do when it meets an empty-after-removal slot? What is the only thing that stops an unsuccessful search?',
     solution: {
-      why: 'An unsuccessful find stops only at a NIL slot. As the table ages, NIL slots get used up (by keys or tombstones), so probe sequences get long even with few live keys. Effectively λ counts tombstones too.',
-      steps: ['Near capacity (keys + DELETEs ≈ m), unsuccessful finds approach O(m).', 'Rehashing re-inserts only the live keys into an all-NIL table.'],
+      why: 'An unsuccessful find stops only at an empty-from-start slot. As the table ages, empty-from-start slots get used up (by keys or tombstones), so probe sequences get long even with few live keys. Effectively λ counts tombstones too.',
+      steps: ['Near capacity (keys + empty-after-removal slots ≈ m), unsuccessful finds approach O(m).', 'Rehashing re-inserts only the live keys into a table where every slot is empty-from-start.'],
       answer: 'The first one',
-      next: 'Many implementations count DELETEs into the load factor when deciding to rehash.',
+      next: 'Many implementations count empty-after-removal slots into the load factor when deciding to rehash.',
     },
   },
   {
@@ -424,7 +531,7 @@ const BANK: Static[] = [
     hint: 'Same idea as a dynamic array’s doubling — plus the indices change.',
     solution: {
       why: 'Waiting until full makes operations crawl (1/(1 − λ)). Doubling keeps the total resize work O(N) over N inserts. Keys must be re-inserted because k mod m changes with m.',
-      steps: ['Threshold ≈ 0.5 for open addressing (≈ 1 for chaining).', 'New size: next prime ≥ 2m.', 'Re-insert live keys only; DELETE markers disappear.'],
+      steps: ['Threshold ≈ 0.5 for open addressing (≈ 1 for chaining).', 'New size: next prime ≥ 2m.', 'Re-insert live keys only; empty-after-removal (DELETE) markers disappear.'],
       answer: 'The first one',
       next: 'Growing by +1 would make every insert O(N) → O(N²) total. Doubling → O(N) total.',
     },
@@ -443,8 +550,8 @@ const BANK: Static[] = [
   },
 ];
 
-export const hashingQuestions = { whereQuestion, sequenceQuestion, findProbesQuestion, chainQuestion, rehashQuestion, loadQuestion, whichMethodQuestion };
+export const hashingQuestions = { removeResultQuestion, missingFindQuestion, reuseQuestion, whereQuestion, sequenceQuestion, findProbesQuestion, chainQuestion, rehashQuestion, loadQuestion, whichMethodQuestion };
 
-export const genHashing = makeTopic('hashing', BANK, [whereQuestion, whereQuestion, sequenceQuestion, findProbesQuestion, chainQuestion, rehashQuestion, loadQuestion, whichMethodQuestion], 0.45);
+export const genHashing = makeTopic('hashing', BANK, [whereQuestion, whereQuestion, sequenceQuestion, findProbesQuestion, removeResultQuestion, missingFindQuestion, reuseQuestion, chainQuestion, rehashQuestion, loadQuestion, whichMethodQuestion], 0.45);
 
 export const HASHING_BANK = BANK;

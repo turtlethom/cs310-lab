@@ -16,6 +16,7 @@ npm run build    # static dist/ folder
 - **Binary Heaps** (Learn): the heap as a tree and as its array, with nodes sliding during percolate-up/down; insert, extract-max/min, change-key, build-heap and heapsort, max or min, with the pseudo-code line highlighted. “Your turn” has you click each swap.
 - **Sorting** (Learn): merge sort and quicksort (Lomuto) with the live runtime stack and a recursion tree that grows as calls are made; counting sort with the A / C / B arrays.
 - **Build It** (you make every move; each move is checked, wrong moves get a nudge that explains the rule, 💡 Hint gives the answer with the reason, "Show me this step" does it for you; a few exam-style questions follow each finished build):
+  - **Build: Hash Tables**: the two kinds of empty slot, empty-from-start (NIL) and empty-after-removal (DELETE). Each table comes with remove / find past the removed slot / find of a missing key / insert that reuses the removed slot; at every probe you choose keep probing, found, not found, insert here, or which empty remove leaves behind.
   - **Build: Heaps**: array → tree (place each A[i], then decide if it is a valid heap and find the bad node), insert, extract, change key (decrease-key, Q11–13), Floyd build-heap, and "Where can it be?" (Q15-style select-all on a tree of slots, with ancestors/descendants explained).
   - **Build: Huffman Tree**: click the two trees to merge at each step (the Q27 table, random tables, words, or your own); then the codes, average/total bits and the Q28 tall-vs-balanced point.
   - **Build: Quicksort**: be the Lomuto partition loop (≤ pivot → swap into the left zone, > pivot → leave it), predict where each pivot lands, place the pivot; first partition only or the whole sort with the runtime stack.
@@ -23,6 +24,8 @@ npm run build    # static dist/ folder
 - **Exam 3 Sample (Spring 2026)**: questions 1–15 and 26–28 word for word from `refs/…Exam-3-questions-Mike.pdf`, answers from the highlighted key, each with a worked solution and figures. Questions 16–25 (Graphs, General Balancing Trees) are struck through in both PDFs, so they are on a separate **Struck Questions 16–25** page.
 - **New Exam 3 Practice**: fresh questions in the sample's proportions. 🎲 makes a new set.
 - **Drills**: recursion, sorting, hash tables, heaps, Huffman (Exam 3 style mixed with the Exam 2 generator), and mixed.
+
+Open-addressing empties use the course's names: empty-from-start (NIL; find stops there) and empty-after-removal (DELETE; find keeps going, insert may reuse it).
 
 Conventions used by Exam 3 questions (each question states its own): heap root at index 0; h(k) = k mod m; quadratic probe (h + i²) mod m; double hashing h₂(k) = R − (k mod R) with R the largest prime < m; chaining inserts at the front; quicksort uses the Lomuto partition with pivot = last element; merge sort mid = ⌊(lo + hi)/2⌋.
 
