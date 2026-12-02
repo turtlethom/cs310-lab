@@ -623,3 +623,26 @@ sub { font-size: 0.75em; }
 .bh-ops li.done { color: var(--muted); }
 .bh-rules td { font-size: 0.8rem; vertical-align: top; }
 .bh-rules th { font-size: 0.7rem; }
+
+/* ---------- Quiz 3 written practice ---------- */
+.wsection { font-size: 1.05rem; margin: 22px 0 10px; }
+pre.code.whead { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.wcode { display: block; width: 100%; font-family: var(--mono); font-size: 0.88rem; line-height: 1.45; padding: 10px 12px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; resize: vertical; tab-size: 4; }
+.wcode:focus, input.blank:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+pre.code.blanks { line-height: 2.1; }
+.blank-wrap { white-space: nowrap; }
+.blank-num { color: var(--accent); font-weight: 700; margin-right: 2px; }
+input.blank { font-family: var(--mono); font-size: 0.86rem; padding: 1px 6px; border: none; border-bottom: 2px solid var(--muted); background: var(--panel); border-radius: 4px 4px 0 0; max-width: 100%; }
+input.blank.ok, .keybox.ok { border-color: var(--ok); background: var(--ok-soft); }
+input.blank.bad, .keybox.bad { border-color: var(--bad); background: var(--bad-soft); }
+.wblanks { background: var(--warn-soft); border-radius: 8px; padding: 8px 12px 8px 30px; margin: 10px 0 0; }
+.wblanks li { margin: 4px 0; }
+.wtests { margin-top: 10px; }
+.wtests > p { display: flex; gap: 12px; align-items: baseline; margin: 0 0 6px; }
+.wtests ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.wtests li { border: 1px solid var(--border); border-left: 4px solid var(--bad); border-radius: 6px; padding: 6px 10px; overflow-wrap: anywhere; }
+.wtests li.ok { border-left-color: var(--ok); }
+.wnote { margin-top: 3px; color: var(--warn); font-weight: 600; }
+.linkish { background: none; border: none; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 0.85rem; font-weight: 400; }
+.probe-in { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); gap: 2px; }
+.worked ul { margin: 0 0 6px; padding-left: 22px; }

@@ -10,6 +10,7 @@ import { HashTablePage } from './components/HashTablePage';
 import { HeapPage } from './components/HeapPage';
 import { SortingPage } from './components/SortingPage';
 import { StudyGuidePage } from './components/StudyGuidePage';
+import { Quiz3Page } from './components/Quiz3Page';
 import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
 import { BuildQuickPage } from './components/build/BuildQuickPage';
@@ -52,12 +53,14 @@ const DRILLS3: { t: Topic; sub: string; blurb: string }[] = [
   { t: 'huffman', sub: 'purpose, first merge, shape', blurb: 'Exam 3 style (purpose, first merge from a percentage table, tree shape) mixed with codes, total bits and decoding.' },
 ];
 
-type Group = 'Exam 3 · Learn' | 'Exam 3 · Build It' | 'Exam 3 · Exams' | 'Exam 3 · Drills' | 'Exam 2 · Learn' | 'Exam 2 · Exams' | 'Exam 2 · Drills';
-const GROUPS: Group[] = ['Exam 3 · Learn', 'Exam 3 · Build It', 'Exam 3 · Exams', 'Exam 3 · Drills', 'Exam 2 · Learn', 'Exam 2 · Exams', 'Exam 2 · Drills'];
+type Group = 'Quiz 3' | 'Exam 3 · Learn' | 'Exam 3 · Build It' | 'Exam 3 · Exams' | 'Exam 3 · Drills' | 'Exam 2 · Learn' | 'Exam 2 · Exams' | 'Exam 2 · Drills';
+const GROUPS: Group[] = ['Quiz 3', 'Exam 3 · Learn', 'Exam 3 · Build It', 'Exam 3 · Exams', 'Exam 3 · Drills', 'Exam 2 · Learn', 'Exam 2 · Exams', 'Exam 2 · Drills'];
 
 type Page = { id: string; title: string; sub: string; group: Group; el: () => ReactNode };
 
 const PAGES: Page[] = [
+  { id: 'quiz3', title: 'Quiz 3 Practice (written)', sub: 'write the C++: chains, probing', group: 'Quiz 3', el: () => <Quiz3Page which="a" /> },
+  { id: 'quiz3b', title: 'Quiz 3 Practice B', sub: 'new questions, same format', group: 'Quiz 3', el: () => <Quiz3Page which="b" /> },
   // ---------------- Exam 3 ----------------
   { id: 'guide3', title: 'Study Guide', sub: 'every bullet from the notes', group: 'Exam 3 · Learn', el: () => <StudyGuidePage /> },
   { id: 'hashanim', title: 'Hash Tables', sub: 'animated probing, chains, rehash', group: 'Exam 3 · Learn', el: () => <HashTablePage /> },

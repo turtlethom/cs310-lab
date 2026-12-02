@@ -9,6 +9,11 @@ npm test         # checks the printed answers and samples every generator
 npm run build    # static dist/ folder
 ```
 
+## Quiz 3 page
+
+- **Quiz 3 Practice (written)**: the six questions from `CS310-Fall2026-Quiz-3-Practice Questions.pdf` (count list nodes, empty bucket, linear and double-hashing probe index, fill-in-the-blank linear-probing search and insert), plus six more (quadratic probing, the R − k mod R double hash, chaining insert/contains, linear-probing remove, double-hashing search) and a numeric probe-index drill. You type C++; Check translates it (`src/lib/quiz3.ts`) and runs it on test cases, including probe order, and gives counterexamples. Practice mode checks as you go; quiz mode grades at the end. Every question has a worked solution. "reset all" clears answers, results and progress.
+- **Quiz 3 Practice B**: eight new questions in the same format: chain length, a string hash (h·31 + c, % m each step), quadratic probing with c1/c2, the next double-hashing probe from the previous one, double-hashing search (blanks), insert that rejects duplicates past removed slots (blanks), chaining remove, and rehash into a bigger table.
+
 ## Exam 3 pages
 
 - **Study Guide**: every bullet from `refs/exam2notes.txt` answered, with figures and links to the pages below.
