@@ -1,3 +1,7 @@
 node_modules
 dist
 .claude/
+
+# course PDFs (answer keys) — kept local, not published
+*.pdf
+*:Zone.Identifier
