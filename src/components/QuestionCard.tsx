@@ -54,7 +54,7 @@ export type QState = { picked: number[]; status: QStatus; tries: number };
 export const freshState = (): QState => ({ picked: [], status: 'open', tries: 0 });
 
 export const isRight = (q: Question, picked: number[]) =>
-  picked.length === q.answer.length && q.answer.every((a) => picked.includes(a));
+  q.anyOf ? picked.length === 1 && q.answer.includes(picked[0]) : picked.length === q.answer.length && q.answer.every((a) => picked.includes(a));
 
 /** Mock-exam credit 0…1: single = all or nothing; multi = (right picks − wrong picks) / #right, floored at 0. */
 export function credit(q: Question, picked: number[]): number {

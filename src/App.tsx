@@ -23,6 +23,7 @@ import { PRINTED4 } from './lib/printed4';
 import { FINAL_ALT } from './lib/final';
 import { PRINTED1 } from './lib/printed1';
 import { PRINTED3_FALL } from './lib/printed3fall';
+import { PRINTED2_FALL } from './lib/printed2fall';
 import { EXAM3_GENERATORS, GENERATORS, mixedGenerator, mixedGenerator3, newExam, newExam3 } from './lib/exam';
 import { EXAM2_TOPICS, TOPIC_NAMES, type Topic } from './lib/types';
 import type { Question } from './lib/types';
@@ -34,6 +35,7 @@ const printed4 = () => PRINTED4;
 const finalAlt = () => FINAL_ALT;
 const printed1 = () => PRINTED1;
 const printed3fall = () => PRINTED3_FALL;
+const printed2fall = () => PRINTED2_FALL;
 const maker = (g: () => Question) => () => g;
 
 const SUBS: Partial<Record<Topic, string>> = {
@@ -111,6 +113,20 @@ const PAGES: Page[] = [
         subtitle="Your graded Exam 1 word for word, with the answers from the key and a worked solution for each. The exam prints no point values, so each question counts 1 point here. On Q14 the key gives full credit for A and half credit for B as well as C."
         slot="exam1fall"
         makeQuestions={printed1}
+      />
+    ),
+  },
+  {
+    id: 'exam2fall',
+    title: 'Exam 2 (Fall 2026)',
+    sub: 'your Exam 2, word for word',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="CS 310 Fall 2026 Exam 2 (Version A)"
+        subtitle="Your graded Exam 2 word for word: algorithm performance, lists and trees (23 questions, 100 points), with the answers from the key and a worked solution for each. Q13 is marked “Either - Or” on the key, so A or D counts."
+        slot="exam2fall"
+        makeQuestions={printed2fall}
       />
     ),
   },

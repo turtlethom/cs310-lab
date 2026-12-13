@@ -47,7 +47,7 @@ const SECTIONS: Section[] = [
             ['MST: Kruskal / Prim', '31–33', '9'],
           ],
         },
-        links: [['Exam 4 sample', 'final4'], ['Alternative final', 'finalalt'], ['Your Exam 1', 'exam1fall'], ['Your Exam 3', 'exam3fall']],
+        links: [['Exam 4 sample', 'final4'], ['Alternative final', 'finalalt'], ['Your Exam 1', 'exam1fall'], ['Your Exam 2', 'exam2fall'], ['Your Exam 3', 'exam3fall']],
       },
       {
         q: 'Suggested order for the next two days',

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PRINTED4, PRINTED4_TOTAL } from './printed4';
 import { PRINTED1 } from './printed1';
+import { PRINTED2_FALL, PRINTED2_FALL_TOTAL } from './printed2fall';
+import { isRight } from '../components/QuestionCard';
 import { PRINTED3_FALL, PRINTED3_FALL_TOTAL } from './printed3fall';
 import { FINAL_ALT } from './final';
 import { bfs, dfs, dijkstra, kruskal, prim, pathTo } from './graph';
@@ -17,7 +19,7 @@ function wellFormed(q: Question) {
   expect(new Set(q.options).size).toBe(q.options.length);
   expect(q.answer.length).toBeGreaterThan(0);
   for (const a of q.answer) expect(a).toBeLessThan(q.options.length);
-  if (!q.multi) expect(q.answer.length).toBe(1);
+  if (!q.multi && !q.anyOf) expect(q.answer.length).toBe(1);
   expect(q.solution.steps.length).toBeGreaterThan(0);
   expect(q.hint.length).toBeGreaterThan(0);
 }
@@ -46,6 +48,29 @@ describe('Exam 1 (Fall 2026)', () => {
   it('has 22 questions matching the highlighted key', () => {
     expect(letters(PRINTED1)).toEqual(['AB', 'B', 'AB', 'BD', 'D', 'C', 'B', 'A', 'C', 'B', 'B', 'BD', 'C', 'C', 'A', 'A', 'D', 'E', 'B', 'C', 'BCE', 'B']);
     PRINTED1.forEach(wellFormed);
+  });
+});
+
+describe('Exam 2 (Fall 2026)', () => {
+  it('has 23 questions worth 100 points matching the highlighted key', () => {
+    expect(PRINTED2_FALL_TOTAL).toBe(100);
+    expect(letters(PRINTED2_FALL)).toEqual(['C', 'DE', 'AC', 'BCD', 'ACD', 'AD', 'B', 'BD', 'C', 'A', 'C', 'B', 'AD', 'B', 'A', 'CD', 'AB', 'C', 'A', 'D', 'C', 'BC', 'D']);
+    PRINTED2_FALL.forEach(wellFormed);
+  });
+  it('Q13 accepts A or D alone, not both', () => {
+    const q13 = PRINTED2_FALL[12];
+    expect([isRight(q13, [0]), isRight(q13, [3]), isRight(q13, [0, 3]), isRight(q13, [1])]).toEqual([true, true, false, false]);
+  });
+  it('Q11 and Q14 list traces', () => {
+    type N = { v: number; next: N | null };
+    const mk = (k: number): N => { let h: N | null = null; for (let i = k; i >= 1; i--) h = { v: i, next: h }; return h!; };
+    const out = (h: N | null) => { const a: number[] = []; for (; h; h = h.next) a.push(h.v); return a.join(', '); };
+    const f = (p: N | null): N | null => { if (!p || !p.next) return p; const q = p.next; p.next = f(q.next); q.next = p; return q; };
+    expect(out(f(mk(7)))).toBe(PRINTED2_FALL[10].options[2].replace(/\s*\(.*\)/, ''));
+    const one = mk(6);
+    let head: N = one, p: N | null = head;
+    while (p && p.next) { const q: N = p.next; p.next = q.next; q.next = head; head = q; p = p.next; }
+    expect(out(one)).toBe('1, 3, 5');
   });
 });
 

@@ -100,6 +100,8 @@ export type Question = {
   options: string[];
   /** indices into options */
   answer: number[];
+  /** single-choice question where the key accepts any one of `answer` (an “either – or” key) */
+  anyOf?: boolean;
   /** shown after a wrong check: a nudge, never the answer */
   hint: string;
   solution: Solution;

@@ -377,7 +377,7 @@ pre.opt-code { margin: 0; padding: 6px 10px; flex: 1; }
 .outbox.hlbox { background: var(--warn-soft); border-color: var(--warn); }
 
 /* ---- Exam 3: shared figures ---- */
-.lead { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.95rem; }
+.lead { white-space: pre-line; background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.95rem; }
 .lead pre.code { margin: 6px 0 0; }
 .ftable { border-collapse: collapse; font-size: 0.9rem; }
 .ftable th, .ftable td { border: 1px solid var(--border); padding: 4px 12px; text-align: left; }
