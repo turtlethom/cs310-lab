@@ -10,9 +10,11 @@ export type Topic =
   | 'sorting'
   | 'hashing'
   | 'heaps'
-  // on the Exam 3 question sheet, but struck through in the key (not on this exam)
+  // struck from Exam 3, on the final
   | 'graphs'
-  | 'balancing';
+  | 'balancing'
+  // Exam 1 material (on the final)
+  | 'cpp';
 
 export const TOPIC_NAMES: Record<Topic, string> = {
   bigo: 'Big-O & Algorithm Performance',
@@ -25,8 +27,9 @@ export const TOPIC_NAMES: Record<Topic, string> = {
   sorting: 'Sorting (Quick, Merge, Counting, Heap)',
   hashing: 'Hash Tables',
   heaps: 'Binary Heaps',
-  graphs: 'Graphs (struck from Exam 3)',
-  balancing: 'Balancing Trees (struck from Exam 3)',
+  graphs: 'Graphs (BFS, DFS, Dijkstra, MST)',
+  balancing: 'Self-Balancing Trees (AVL, Red-Black)',
+  cpp: 'C++ (files, functions, pointers, classes)',
 };
 
 export const EXAM2_TOPICS: Topic[] = ['bigo', 'lists', 'circular', 'trees', 'arraytree', 'huffman'];
@@ -52,7 +55,21 @@ export type Figure =
   /** chaining: `chains[i]` is bucket i front→back. open addressing: `cells`. */
   | { kind: 'hash'; chains?: Key[][]; cells?: OpenCell[]; highlight?: number[]; caption?: string }
   /** a binary heap drawn as a tree and as its array (root at index 0) */
-  | { kind: 'heap'; arr: number[]; highlight?: number[]; caption?: string };
+  | { kind: 'heap'; arr: number[]; highlight?: number[]; caption?: string }
+  /**
+   * a graph drawn from node positions (x, y in a ~360×220 box). Edges are [u, v, weight?];
+   * `highlight` names edges as "A-B" (either direction), `marks` puts a small label under a node.
+   */
+  | {
+      kind: 'graph';
+      nodes: Record<string, [number, number]>;
+      edges: [string, string, number?][];
+      directed?: boolean;
+      highlight?: string[];
+      hot?: string[];
+      marks?: Record<string, string>;
+      caption?: string;
+    };
 
 /** The worked solution: Why this works → Steps → Answer → Next time. */
 export type Solution = {

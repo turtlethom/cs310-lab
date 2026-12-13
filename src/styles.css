@@ -94,7 +94,7 @@ button.ghost { background: transparent; }
 .qpts { color: var(--muted); font-size: 0.85rem; }
 .qscore { margin-left: auto; font-weight: 700; }
 .tag { font-size: 0.72rem; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 8px; }
-.prompt { margin: 4px 0 10px; }
+.prompt { margin: 4px 0 10px; white-space: pre-line; }
 
 pre.code { font-family: var(--mono); font-size: 0.86rem; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; margin: 6px 0 10px; }
 pre.opt-code { margin: 0; padding: 6px 10px; flex: 1; }
@@ -130,6 +130,8 @@ pre.opt-code { margin: 0; padding: 6px 10px; flex: 1; }
 .node.on { fill: var(--hl-soft); stroke: var(--hl); stroke-width: 2.5; }
 .node.leaf { fill: var(--ok-soft); }
 .node-text { fill: var(--text); font: 600 13px system-ui, sans-serif; }
+.gweight { fill: var(--accent); font: 700 12px var(--mono); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
+.gmark { fill: var(--muted); font: 600 11px var(--mono); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
 
 .arr { display: flex; gap: 0; flex-wrap: wrap; }
 .arr-col { display: flex; flex-direction: column; align-items: center; min-width: 46px; }

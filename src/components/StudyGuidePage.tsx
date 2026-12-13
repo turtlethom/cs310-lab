@@ -5,8 +5,8 @@ import { Rich } from './QuestionCard';
 import { buildHeap } from '../lib/heap';
 import { buildChains, buildOpen } from '../lib/hash';
 
-type Item = { q: string; a: string[]; fig?: Figure; links?: [string, string][] };
-type Section = { id: string; title: string; intro?: ReactNode; items: Item[] };
+export type Item = { q: string; a: string[]; fig?: Figure; figs?: Figure[]; links?: [string, string][]; closed?: boolean };
+export type Section = { id: string; title: string; intro?: ReactNode; items: Item[] };
 
 const linear = buildOpen([25, 47, 14, 36, 3], 11, 'linear')!;
 
@@ -180,24 +180,36 @@ const SECTIONS: Section[] = [
 
 export function StudyGuidePage() {
   return (
+    <Guide
+      title="Exam 3 Study Guide"
+      blurb="Every bullet from the exam notes, answered, with links to the animated pages and drills. The Graphs and Balancing Trees sections were struck from the sample key, so they are not covered here."
+      sections={SECTIONS}
+    />
+  );
+}
+
+/** A study guide: section chips at the top, then one card per section of collapsible Q&A items. */
+export function Guide({ title, blurb, sections, children }: { title: string; blurb: ReactNode; sections: Section[]; children?: ReactNode }) {
+  return (
     <div className="page">
       <header className="page-head">
-        <h1>Exam 3 Study Guide</h1>
-        <p className="muted">Every bullet from the exam notes, answered, with links to the animated pages and drills. The Graphs and Balancing Trees sections were struck from the sample key, so they are not covered here.</p>
+        <h1>{title}</h1>
+        <p className="muted">{blurb}</p>
         <div className="row">
-          {SECTIONS.map((s) => (
+          {sections.map((s) => (
             <a key={s.id} className="chip linkchip" href={`#guide-${s.id}`} onClick={(e) => (e.preventDefault(), document.getElementById(`guide-${s.id}`)?.scrollIntoView({ behavior: 'smooth' }))}>
               {s.title.split(':')[0]}
             </a>
           ))}
         </div>
       </header>
-      {SECTIONS.map((s) => (
+      {children}
+      {sections.map((s) => (
         <section key={s.id} id={`guide-${s.id}`} className="card guide">
           <h2>{s.title}</h2>
           {s.intro && <p className="muted">{s.intro}</p>}
           {s.items.map((it) => (
-            <details key={it.q} className="gitem" open>
+            <details key={it.q} className="gitem" open={!it.closed}>
               <summary>{it.q}</summary>
               {it.a.map((x, i) => (
                 <p key={i}>
@@ -205,6 +217,7 @@ export function StudyGuidePage() {
                 </p>
               ))}
               {it.fig && <FigureView f={it.fig} />}
+              {it.figs?.map((f, i) => <FigureView key={i} f={f} />)}
               {it.links && (
                 <p className="small">
                   {it.links.map(([label, id]) => (

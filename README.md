@@ -1,4 +1,4 @@
-# CS 310 Study Lab (Exams 2 and 3)
+# CS 310 Study Lab (Exams 2, 3 and the Final)
 
 A study app for CS 310. **Exam 3** covers recursion, sorting (quicksort, merge sort, counting sort, heapsort), hash tables, binary heaps and Huffman trees (from `refs/exam2notes.txt` and the Exam 3 sample in `refs/`). **Exam 2** covers lists, Big-O, trees, circular arrays and Huffman trees. Built like `linux_tools/linear-algebra-lab`.
 
@@ -8,6 +8,19 @@ npm run dev      # opens the app in the browser
 npm test         # checks the printed answers and samples every generator
 npm run build    # static dist/ folder
 ```
+
+## Final (Exam 4) pages
+
+The app opens on these. Sources: `exams/` (Exam 1 and Exam 3 answer keys, the Exam 2 sample, and the Spring 2026 Exam 4 sample with its highlighted key).
+
+- **Final Study Guide**: the whole cumulative topic list, graphs and trees first. Graph sections (terms, matrix vs list, BFS, DFS with discovery/finish times and tree/back/forward/cross edges, Dijkstra with a full distance table and the shortest-paths tree, Kruskal and Prim with their edge tables, MST vs shortest-path tree) are worked on small example graphs; every trace is computed by `src/lib/graph.ts`, not typed by hand. Tree sections cover vocabulary, full/complete/perfect/balanced pictures, arrays, BST ops and traversals, AVL rotations, red-black rules, heaps and Huffman. Then C++, lists, Big-O, hashing and sorting, each pointing at the Exam 1/3/4 questions that tested it.
+- **Exam 4 Sample (Spring 2026)**: the 33 questions (100 points) word for word, answers from the highlighted key, a worked solution with figures for each. Q20’s key answer is A only; the solution notes that B also describes open addressing.
+- **Alternative Final**: 46 new questions (133 points) on every topic, more than half on graphs and trees (16 graph, 9 tree): BFS/DFS orders on a drawn graph, DFS edge classification from times, a Dijkstra trace (order, distance + path, how often a distance drops, O()), negative weights, Kruskal’s first rejection, MST weight, Prim’s order, MST vs shortest-path tree; plus BST traversals/remove, shapes, array indices, AVL rotations, red-black properties, heap insert/extract/build, Lomuto partition, probing, rehashing, Huffman bits, and C++ (references, pointer arithmetic, delete [], Rule of Three, const, include guards).
+- **Exam 1 (Fall 2026)**: the 22 questions word for word (`src/lib/printed1.ts`), answers from the key, worked solutions. No point values are printed, so each counts 1 point; Q14’s partial credit (A full, B half) is noted.
+- **Exam 3 (Fall 2026)**: questions 1–28 (heaps, hash tables, Huffman, sorting; 100 points) plus Section 3 (Andhare): Self-Balancing Trees, printed as 1–6 and numbered 29–34 here (25 points), with the AVL and red-black trees redrawn (`src/lib/printed3fall.ts`).
+- All of these have Practice and Mock modes; the mock timer has a 120-minute option (the final’s length).
+
+Graph conventions in every trace: neighbors in alphabetical order, priority-queue ties to the alphabetically first vertex. Code: `src/lib/graph.ts` (BFS, DFS, Dijkstra, Kruskal, Prim), `src/lib/graphExamples.ts` (the drawn graphs), `src/lib/printed4.ts`, `src/lib/final.ts`; the `graph` figure kind is in `src/components/Figures.tsx`. `src/lib/final.test.ts` checks the Exam 4 key and recomputes every traced answer in the alternative final.
 
 ## Quiz 3 page
 

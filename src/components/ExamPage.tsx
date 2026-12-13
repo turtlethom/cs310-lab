@@ -24,7 +24,7 @@ function saveScore(slot: string, pts: number, max: number) {
   }
 }
 
-const TIMERS = [0, 30, 50, 75];
+const TIMERS = [0, 30, 50, 75, 120];
 
 type Props = {
   title: string;
@@ -33,13 +33,15 @@ type Props = {
   /** called for "New exam" pages; printed exam passes none */
   makeQuestions: () => Question[];
   regenerable?: boolean;
+  /** starting value for the mock-exam timer (minutes) */
+  defaultMinutes?: number;
 };
 
-export function ExamPage({ title, subtitle, slot, makeQuestions, regenerable }: Props) {
+export function ExamPage({ title, subtitle, slot, makeQuestions, regenerable, defaultMinutes = 50 }: Props) {
   const [tab, setTab] = useState<'practice' | 'mock'>('practice');
   const [qs, setQs] = useState<Question[]>(makeQuestions);
   const [st, setSt] = useState<QState[]>(() => qs.map(freshState));
-  const [mock, setMock] = useState<{ phase: 'setup' | 'running' | 'done'; minutes: number; endsAt: number }>({ phase: 'setup', minutes: 50, endsAt: 0 });
+  const [mock, setMock] = useState<{ phase: 'setup' | 'running' | 'done'; minutes: number; endsAt: number }>({ phase: 'setup', minutes: defaultMinutes, endsAt: 0 });
   const [now, setNow] = useState(Date.now());
   const [scores, setScores] = useState<Scores>(loadScores);
   const [onlyMissed, setOnlyMissed] = useState(false);

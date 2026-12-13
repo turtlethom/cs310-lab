@@ -10,6 +10,7 @@ import { HashTablePage } from './components/HashTablePage';
 import { HeapPage } from './components/HeapPage';
 import { SortingPage } from './components/SortingPage';
 import { StudyGuidePage } from './components/StudyGuidePage';
+import { FinalGuidePage } from './components/FinalGuidePage';
 import { Quiz3Page } from './components/Quiz3Page';
 import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
@@ -18,6 +19,10 @@ import { BuildMergePage } from './components/build/BuildMergePage';
 import { BuildHashPage } from './components/build/BuildHashPage';
 import { PRINTED } from './lib/printed';
 import { PRINTED3, PRINTED3_STRUCK } from './lib/printed3';
+import { PRINTED4 } from './lib/printed4';
+import { FINAL_ALT } from './lib/final';
+import { PRINTED1 } from './lib/printed1';
+import { PRINTED3_FALL } from './lib/printed3fall';
 import { EXAM3_GENERATORS, GENERATORS, mixedGenerator, mixedGenerator3, newExam, newExam3 } from './lib/exam';
 import { EXAM2_TOPICS, TOPIC_NAMES, type Topic } from './lib/types';
 import type { Question } from './lib/types';
@@ -25,6 +30,10 @@ import type { Question } from './lib/types';
 const printed = () => PRINTED;
 const printed3 = () => PRINTED3;
 const struck3 = () => PRINTED3_STRUCK;
+const printed4 = () => PRINTED4;
+const finalAlt = () => FINAL_ALT;
+const printed1 = () => PRINTED1;
+const printed3fall = () => PRINTED3_FALL;
 const maker = (g: () => Question) => () => g;
 
 const SUBS: Partial<Record<Topic, string>> = {
@@ -53,12 +62,72 @@ const DRILLS3: { t: Topic; sub: string; blurb: string }[] = [
   { t: 'huffman', sub: 'purpose, first merge, shape', blurb: 'Exam 3 style (purpose, first merge from a percentage table, tree shape) mixed with codes, total bits and decoding.' },
 ];
 
-type Group = 'Quiz 3' | 'Exam 3 · Learn' | 'Exam 3 · Build It' | 'Exam 3 · Exams' | 'Exam 3 · Drills' | 'Exam 2 · Learn' | 'Exam 2 · Exams' | 'Exam 2 · Drills';
-const GROUPS: Group[] = ['Quiz 3', 'Exam 3 · Learn', 'Exam 3 · Build It', 'Exam 3 · Exams', 'Exam 3 · Drills', 'Exam 2 · Learn', 'Exam 2 · Exams', 'Exam 2 · Drills'];
+type Group = 'Final' | 'Quiz 3' | 'Exam 3 · Learn' | 'Exam 3 · Build It' | 'Exam 3 · Exams' | 'Exam 3 · Drills' | 'Exam 2 · Learn' | 'Exam 2 · Exams' | 'Exam 2 · Drills';
+const GROUPS: Group[] = ['Final', 'Quiz 3', 'Exam 3 · Learn', 'Exam 3 · Build It', 'Exam 3 · Exams', 'Exam 3 · Drills', 'Exam 2 · Learn', 'Exam 2 · Exams', 'Exam 2 · Drills'];
 
 type Page = { id: string; title: string; sub: string; group: Group; el: () => ReactNode };
 
 const PAGES: Page[] = [
+  // ---------------- Final (Exam 4) ----------------
+  { id: 'guide4', title: 'Final Study Guide', sub: 'graphs & trees first, then all', group: 'Final', el: () => <FinalGuidePage /> },
+  {
+    id: 'final4',
+    title: 'Exam 4 Sample (Spring 2026)',
+    sub: 'the 33 questions, word for word',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="CS 310 Exam 4 — Spring 2026 (Version A)"
+        subtitle="The sample final word for word, with the highlighted answers from the key and a worked solution (with figures) for every question. 33 questions, 100 points."
+        slot="final4"
+        makeQuestions={printed4}
+        defaultMinutes={120}
+      />
+    ),
+  },
+  {
+    id: 'finalalt',
+    title: 'Alternative Final',
+    sub: 'new questions, heavy on graphs & trees',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="Alternative Final Practice"
+        subtitle="New questions on every final topic in the same style — C++, lists, Big-O, BSTs, AVL/red-black, heaps, sorting, hashing, Huffman — with more than half on graphs and trees: BFS/DFS orders, DFS times and edge kinds, a full Dijkstra trace, Kruskal and Prim."
+        slot="finalalt"
+        makeQuestions={finalAlt}
+        defaultMinutes={120}
+      />
+    ),
+  },
+  {
+    id: 'exam1fall',
+    title: 'Exam 1 (Fall 2026)',
+    sub: 'your Exam 1, word for word',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="CS 310 Exam 1 — Fall 2026"
+        subtitle="Your graded Exam 1 word for word, with the answers from the key and a worked solution for each. The exam prints no point values, so each question counts 1 point here. On Q14 the key gives full credit for A and half credit for B as well as C."
+        slot="exam1fall"
+        makeQuestions={printed1}
+      />
+    ),
+  },
+  {
+    id: 'exam3fall',
+    title: 'Exam 3 (Fall 2026)',
+    sub: 'your Exam 3 + self-balancing section',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="CS 310 Exam 3 — Fall 2026 (11/18/26)"
+        subtitle="Your graded Exam 3 word for word: heaps, hash tables, Huffman trees and sorting (questions 1–28, 100 points), followed by Section 3 (Andhare): Self-Balancing Trees, printed as its questions 1–6 and numbered 29–34 here (25 points). Answers from the key, a worked solution for each."
+        slot="exam3fall"
+        makeQuestions={printed3fall}
+      />
+    ),
+  },
   { id: 'quiz3', title: 'Quiz 3 Practice (written)', sub: 'write the C++: chains, probing', group: 'Quiz 3', el: () => <Quiz3Page which="a" /> },
   { id: 'quiz3b', title: 'Quiz 3 Practice B', sub: 'new questions, same format', group: 'Quiz 3', el: () => <Quiz3Page which="b" /> },
   // ---------------- Exam 3 ----------------
@@ -167,7 +236,7 @@ const PAGES: Page[] = [
 
 const fromHash = () => {
   const h = window.location.hash.replace('#', '');
-  return PAGES.some((p) => p.id === h) ? h : 'exam3';
+  return PAGES.some((p) => p.id === h) ? h : 'guide4';
 };
 
 export function App() {
@@ -183,10 +252,10 @@ export function App() {
       <aside className="sidebar">
         <div className="brand">
           CS 310 Study Lab
-          <small>Exam 3: recursion · sorting · hashing · heaps · Huffman</small>
+          <small>Final: cumulative + graphs · Dec 15</small>
         </div>
         {GROUPS.map((g) => (
-          <nav key={g} className={g === 'Exam 2 · Learn' ? 'exam-break' : ''}>
+          <nav key={g} className={g === 'Exam 2 · Learn' || g === 'Quiz 3' ? 'exam-break' : ''}>
             <div className="group">{g}</div>
             {PAGES.filter((p) => p.group === g).map((p) => (
               <a key={p.id} href={`#${p.id}`} className={p.id === page ? 'on' : ''}>

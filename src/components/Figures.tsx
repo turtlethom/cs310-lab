@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { Figure, Key, OpenCell, TreeNode } from '../lib/types';
 
 type Placed = { n: TreeNode; x: number; y: number; w: number };
@@ -168,6 +169,79 @@ export function HeapFigure({ arr, highlight = [], caption }: { arr: number[]; hi
   );
 }
 
+const R = 17;
+
+/** A small graph: circles at fixed positions, straight edges, arrows when directed, weights at the middle. */
+export function GraphFigure({ nodes, edges, directed, highlight = [], hot = [], marks = {}, caption }: Extract<Figure, { kind: 'graph' }>) {
+  const id = useId().replace(/:/g, '');
+  const pts = Object.values(nodes);
+  const minX = Math.min(...pts.map((p) => p[0])) - R - 8;
+  const minY = Math.min(...pts.map((p) => p[1])) - R - 8;
+  const W = Math.max(...pts.map((p) => p[0])) - minX + R + 8;
+  const H = Math.max(...pts.map((p) => p[1])) - minY + R + (Object.keys(marks).length ? 24 : 8);
+  const on = new Set(highlight.map((e) => e.split('-').sort().join('-')));
+  const hotSet = new Set(hot);
+  const has = (u: string, v: string) => edges.some(([a, b]) => a === u && b === v);
+  return (
+    <figure className="figure">
+      <svg viewBox={`${minX} ${minY} ${W} ${H}`} width={W} style={{ maxWidth: '100%' }} role="img" aria-label={caption ?? 'graph'}>
+        <defs>
+          {['n', 'on'].map((k) => (
+            <marker key={k} id={`${id}-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" style={{ fill: k === 'on' ? 'var(--hl)' : 'var(--muted)' }} />
+            </marker>
+          ))}
+        </defs>
+        {edges.map(([u, v, w], i) => {
+          const [x1, y1] = nodes[u];
+          const [x2, y2] = nodes[v];
+          const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+          const ux = (x2 - x1) / len;
+          const uy = (y2 - y1) / len;
+          // two directed edges u→v and v→u: push each to its own side
+          const off = directed && has(v, u) ? 6 : 0;
+          const ox = -uy * off;
+          const oy = ux * off;
+          const lit = on.has([u, v].sort().join('-'));
+          const mx = (x1 + x2) / 2 + ox - uy * 11;
+          const my = (y1 + y2) / 2 + oy + ux * 11;
+          return (
+            <g key={i}>
+              <line
+                x1={x1 + ux * R + ox}
+                y1={y1 + uy * R + oy}
+                x2={x2 - ux * (R + (directed ? 2 : 0)) + ox}
+                y2={y2 - uy * (R + (directed ? 2 : 0)) + oy}
+                className={lit ? 'edge on' : 'edge'}
+                markerEnd={directed ? `url(#${id}-${lit ? 'on' : 'n'})` : undefined}
+              />
+              {w !== undefined && (
+                <text x={mx} y={my + 4} textAnchor="middle" className="gweight">
+                  {w}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        {Object.entries(nodes).map(([k, [x, y]]) => (
+          <g key={k}>
+            <circle cx={x} cy={y} r={R} className={`node${hotSet.has(k) ? ' on' : ''}`} />
+            <text x={x} y={y + 5} textAnchor="middle" className="node-text">
+              {k}
+            </text>
+            {marks[k] && (
+              <text x={x} y={y + R + 14} textAnchor="middle" className="gmark">
+                {marks[k]}
+              </text>
+            )}
+          </g>
+        ))}
+      </svg>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
 export function FigureView({ f }: { f: Figure }) {
   switch (f.kind) {
     case 'tree':
@@ -180,5 +254,7 @@ export function FigureView({ f }: { f: Figure }) {
       return <HashFigure {...f} />;
     case 'heap':
       return <HeapFigure {...f} />;
+    case 'graph':
+      return <GraphFigure {...f} />;
   }
 }
