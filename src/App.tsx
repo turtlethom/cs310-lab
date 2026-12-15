@@ -16,6 +16,7 @@ import { MstLearnPage } from './components/MstLearnPage';
 import { ComplexityCheatSheet } from './components/ComplexityCheatSheet';
 import { complexityGenerator, complexityQuiz } from './lib/complexity';
 import { graphGenerator, graphQuiz } from './lib/graphQuiz';
+import { treeHeapGenerator, treeHeapQuiz } from './lib/treeHeapQuiz';
 import { Quiz3Page } from './components/Quiz3Page';
 import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
@@ -95,6 +96,23 @@ const PAGES: Page[] = [
     ),
   },
   { id: 'graphdrill', title: 'Graphs & MST Drill', sub: 'one question at a time, new graph each', group: 'Final', el: () => <DrillPage title="Graphs & MST Drill" blurb="One graph or MST question at a time, each on a new random graph, with the full trace in every solution." make={graphGenerator} /> },
+  {
+    id: 'treequiz',
+    title: 'Trees & Heaps Quiz',
+    sub: 'BST, AVL, red-black, heaps',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="Trees & Heaps Quiz"
+        subtitle="31 fresh questions: BSTs (traversals, height, remove with successor, search paths, full/complete/perfect/balanced, BST sort, rebuild from preorder), array-stored trees (parent/child indices), self-balancing trees (which rotation, the AVL tree after inserts, balance factors, minimum AVL size, red-black rules; BF = height(left) − height(right), a single node has height 0), and heaps (insert, extract, build-heap, heapsort, indices, valid heaps, change-key, where a value can be, O()). 🎲 makes a new quiz."
+        slot="treequiz"
+        makeQuestions={treeHeapQuiz}
+        regenerable
+        defaultMinutes={50}
+      />
+    ),
+  },
+  { id: 'treedrill', title: 'Trees & Heaps Drill', sub: 'one question at a time', group: 'Final', el: () => <DrillPage title="Trees & Heaps Drill" blurb="One BST, array-tree, AVL / red-black or heap question at a time, each with a worked solution." make={treeHeapGenerator} /> },
   {
     id: 'bigoquiz',
     title: 'Time Complexity Quiz',
