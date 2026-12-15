@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Question } from '../lib/types';
 import { TOPIC_NAMES } from '../lib/types';
+import { jumbleAll } from '../lib/jumble';
 import { credit, fmtPts, freshState, QuestionCard, type QState } from './QuestionCard';
 
 type Scores = Record<string, { best: number; last: number; max: number }>;
@@ -39,7 +40,8 @@ type Props = {
 
 export function ExamPage({ title, subtitle, slot, makeQuestions, regenerable, defaultMinutes = 50 }: Props) {
   const [tab, setTab] = useState<'practice' | 'mock'>('practice');
-  const [qs, setQs] = useState<Question[]>(makeQuestions);
+  // options are re-shuffled (and the solutions' letters relabeled) on every load and restart
+  const [qs, setQs] = useState<Question[]>(() => jumbleAll(makeQuestions()));
   const [st, setSt] = useState<QState[]>(() => qs.map(freshState));
   const [mock, setMock] = useState<{ phase: 'setup' | 'running' | 'done'; minutes: number; endsAt: number }>({ phase: 'setup', minutes: defaultMinutes, endsAt: 0 });
   const [now, setNow] = useState(Date.now());
@@ -48,7 +50,7 @@ export function ExamPage({ title, subtitle, slot, makeQuestions, regenerable, de
   const max = qs.reduce((s, q) => s + q.points, 0);
 
   const reset = (fresh: boolean) => {
-    const next = fresh ? makeQuestions() : qs;
+    const next = jumbleAll(fresh ? makeQuestions() : qs);
     setQs(next);
     setSt(next.map(freshState));
     setMock((m) => ({ ...m, phase: 'setup' }));
