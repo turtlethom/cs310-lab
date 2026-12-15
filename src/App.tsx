@@ -11,6 +11,8 @@ import { HeapPage } from './components/HeapPage';
 import { SortingPage } from './components/SortingPage';
 import { StudyGuidePage } from './components/StudyGuidePage';
 import { FinalGuidePage } from './components/FinalGuidePage';
+import { GraphLearnPage } from './components/GraphLearnPage';
+import { MstLearnPage } from './components/MstLearnPage';
 import { Quiz3Page } from './components/Quiz3Page';
 import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
@@ -72,6 +74,8 @@ type Page = { id: string; title: string; sub: string; group: Group; el: () => Re
 const PAGES: Page[] = [
   // ---------------- Final (Exam 4) ----------------
   { id: 'guide4', title: 'Final Study Guide', sub: 'graphs & trees first, then all', group: 'Final', el: () => <FinalGuidePage /> },
+  { id: 'graphlearn', title: 'Graphs: BFS, DFS, Dijkstra', sub: 'animated + your turn, the why', group: 'Final', el: () => <GraphLearnPage /> },
+  { id: 'mstlearn', title: 'Minimum Spanning Trees', sub: 'cut property, Kruskal, Prim', group: 'Final', el: () => <MstLearnPage /> },
   {
     id: 'final4',
     title: 'Exam 4 Sample (Spring 2026)',
