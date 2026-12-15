@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ExamPage } from './components/ExamPage';
+import { Sidebar } from './components/Sidebar';
 import { DrillPage } from './components/DrillPage';
 import { TraversalPage } from './components/TraversalPage';
 import { BstOpsPage } from './components/BstOpsPage';
@@ -73,20 +74,16 @@ const DRILLS3: { t: Topic; sub: string; blurb: string }[] = [
   { t: 'huffman', sub: 'purpose, first merge, shape', blurb: 'Exam 3 style (purpose, first merge from a percentage table, tree shape) mixed with codes, total bits and decoding.' },
 ];
 
-type Group = 'Final' | 'Quiz 3' | 'Exam 3 · Learn' | 'Exam 3 · Build It' | 'Exam 3 · Exams' | 'Exam 3 · Drills' | 'Exam 2 · Learn' | 'Exam 2 · Exams' | 'Exam 2 · Drills';
-const GROUPS: Group[] = ['Final', 'Quiz 3', 'Exam 3 · Learn', 'Exam 3 · Build It', 'Exam 3 · Exams', 'Exam 3 · Drills', 'Exam 2 · Learn', 'Exam 2 · Exams', 'Exam 2 · Drills'];
+export type Page = { id: string; title: string; sub: string; el: () => ReactNode };
 
-type Page = { id: string; title: string; sub: string; group: Group; el: () => ReactNode };
-
-const PAGES: Page[] = [
+export const PAGES: Page[] = [
   // ---------------- Final (Exam 4) ----------------
-  { id: 'guide4', title: 'Final Study Guide', sub: 'graphs & trees first, then all', group: 'Final', el: () => <FinalGuidePage /> },
-  { id: 'graphlearn', title: 'Graphs: BFS, DFS, Dijkstra', sub: 'animated + your turn, the why', group: 'Final', el: () => <GraphLearnPage /> },
+  { id: 'guide4', title: 'Final Study Guide', sub: 'graphs & trees first, then all', el: () => <FinalGuidePage /> },
+  { id: 'graphlearn', title: 'Graphs: BFS, DFS, Dijkstra', sub: 'animated + your turn, the why', el: () => <GraphLearnPage /> },
   {
     id: 'graphquiz',
     title: 'Graphs & MST Quiz',
     sub: 'new random graphs every time',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="Graphs & MST Quiz"
@@ -98,12 +95,11 @@ const PAGES: Page[] = [
       />
     ),
   },
-  { id: 'graphdrill', title: 'Graphs & MST Drill', sub: 'one question at a time, new graph each', group: 'Final', el: () => <DrillPage title="Graphs & MST Drill" blurb="One graph or MST question at a time, each on a new random graph, with the full trace in every solution." make={graphGenerator} /> },
+  { id: 'graphdrill', title: 'Graphs & MST Drill', sub: 'one question at a time, new graph each', el: () => <DrillPage title="Graphs & MST Drill" blurb="One graph or MST question at a time, each on a new random graph, with the full trace in every solution." make={graphGenerator} /> },
   {
     id: 'treequiz',
     title: 'Trees & Heaps Quiz',
     sub: 'BST, AVL, red-black, heaps',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="Trees & Heaps Quiz"
@@ -115,12 +111,11 @@ const PAGES: Page[] = [
       />
     ),
   },
-  { id: 'treedrill', title: 'Trees & Heaps Drill', sub: 'one question at a time', group: 'Final', el: () => <DrillPage title="Trees & Heaps Drill" blurb="One BST, array-tree, AVL / red-black or heap question at a time, each with a worked solution." make={treeHeapGenerator} /> },
+  { id: 'treedrill', title: 'Trees & Heaps Drill', sub: 'one question at a time', el: () => <DrillPage title="Trees & Heaps Drill" blurb="One BST, array-tree, AVL / red-black or heap question at a time, each with a worked solution." make={treeHeapGenerator} /> },
   {
     id: 'hashsortquiz',
     title: 'Hash Tables & Sorting Quiz',
     sub: 'probing, chaining, quick/merge/heap/counting',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="Hash Tables & Sorting Quiz"
@@ -132,13 +127,12 @@ const PAGES: Page[] = [
       />
     ),
   },
-  { id: 'hashsortdrill', title: 'Hash Tables & Sorting Drill', sub: 'one question at a time', group: 'Final', el: () => <DrillPage title="Hash Tables & Sorting Drill" blurb="One hash-table or sorting question at a time, each with a worked solution." make={hashSortGenerator} /> },
-  { id: 'cppmem', title: 'C++ Memory: Stack & Heap', sub: 'animated pointers, copies, new/delete', group: 'Final', el: () => <CppMemoryPage /> },
+  { id: 'hashsortdrill', title: 'Hash Tables & Sorting Drill', sub: 'one question at a time', el: () => <DrillPage title="Hash Tables & Sorting Drill" blurb="One hash-table or sorting question at a time, each with a worked solution." make={hashSortGenerator} /> },
+  { id: 'cppmem', title: 'C++ Memory: Stack & Heap', sub: 'animated pointers, copies, new/delete', el: () => <CppMemoryPage /> },
   {
     id: 'listcppquiz',
     title: 'Linked Lists & C++ Quiz',
     sub: 'pointer code, parameters, memory',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="Linked Lists & C++ Quiz"
@@ -150,12 +144,11 @@ const PAGES: Page[] = [
       />
     ),
   },
-  { id: 'listcppdrill', title: 'Linked Lists & C++ Drill', sub: 'one question at a time', group: 'Final', el: () => <DrillPage title="Linked Lists & C++ Drill" blurb="One linked-list or C++ question at a time, each with a worked solution and a picture of the pointers." make={listCppGenerator} /> },
+  { id: 'listcppdrill', title: 'Linked Lists & C++ Drill', sub: 'one question at a time', el: () => <DrillPage title="Linked Lists & C++ Drill" blurb="One linked-list or C++ question at a time, each with a worked solution and a picture of the pointers." make={listCppGenerator} /> },
   {
     id: 'bigoquiz',
     title: 'Time Complexity Quiz',
     sub: 'every O() question type, new each time',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="Time Complexity Quiz"
@@ -167,14 +160,13 @@ const PAGES: Page[] = [
       />
     ),
   },
-  { id: 'bigocheat', title: 'Complexity Cheat Sheet', sub: 'the definition, code rules, every O()', group: 'Final', el: () => <ComplexityCheatSheet /> },
-  { id: 'bigodrill', title: 'Complexity Drill', sub: 'endless O() questions, one at a time', group: 'Final', el: () => <DrillPage title="Time Complexity Drill" blurb="One question at a time, all O() question types, weighted toward code and data-structure operations." make={complexityGenerator} /> },
-  { id: 'mstlearn', title: 'Minimum Spanning Trees', sub: 'cut property, Kruskal, Prim', group: 'Final', el: () => <MstLearnPage /> },
+  { id: 'bigocheat', title: 'Complexity Cheat Sheet', sub: 'the definition, code rules, every O()', el: () => <ComplexityCheatSheet /> },
+  { id: 'bigodrill', title: 'Complexity Drill', sub: 'endless O() questions, one at a time', el: () => <DrillPage title="Time Complexity Drill" blurb="One question at a time, all O() question types, weighted toward code and data-structure operations." make={complexityGenerator} /> },
+  { id: 'mstlearn', title: 'Minimum Spanning Trees', sub: 'cut property, Kruskal, Prim', el: () => <MstLearnPage /> },
   {
     id: 'final4',
     title: 'Exam 4 Sample (Spring 2026)',
     sub: 'the 33 questions, word for word',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="CS 310 Exam 4 — Spring 2026 (Version A)"
@@ -189,7 +181,6 @@ const PAGES: Page[] = [
     id: 'finalalt',
     title: 'Alternative Final',
     sub: 'new questions, heavy on graphs & trees',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="Alternative Final Practice"
@@ -204,7 +195,6 @@ const PAGES: Page[] = [
     id: 'exam1fall',
     title: 'Exam 1 (Fall 2026)',
     sub: 'your Exam 1, word for word',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="CS 310 Exam 1 — Fall 2026"
@@ -218,7 +208,6 @@ const PAGES: Page[] = [
     id: 'exam2fall',
     title: 'Exam 2 (Fall 2026)',
     sub: 'your Exam 2, word for word',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="CS 310 Fall 2026 Exam 2 (Version A)"
@@ -232,7 +221,6 @@ const PAGES: Page[] = [
     id: 'exam3fall',
     title: 'Exam 3 (Fall 2026)',
     sub: 'your Exam 3 + self-balancing section',
-    group: 'Final',
     el: () => (
       <ExamPage
         title="CS 310 Exam 3 — Fall 2026 (11/18/26)"
@@ -242,24 +230,23 @@ const PAGES: Page[] = [
       />
     ),
   },
-  { id: 'quiz3', title: 'Quiz 3 Practice (written)', sub: 'write the C++: chains, probing', group: 'Quiz 3', el: () => <Quiz3Page which="a" /> },
-  { id: 'quiz3b', title: 'Quiz 3 Practice B', sub: 'new questions, same format', group: 'Quiz 3', el: () => <Quiz3Page which="b" /> },
+  { id: 'quiz3', title: 'Quiz 3 Practice (written)', sub: 'write the C++: chains, probing', el: () => <Quiz3Page which="a" /> },
+  { id: 'quiz3b', title: 'Quiz 3 Practice B', sub: 'new questions, same format', el: () => <Quiz3Page which="b" /> },
   // ---------------- Exam 3 ----------------
-  { id: 'guide3', title: 'Study Guide', sub: 'every bullet from the notes', group: 'Exam 3 · Learn', el: () => <StudyGuidePage /> },
-  { id: 'hashanim', title: 'Hash Tables', sub: 'animated probing, chains, rehash', group: 'Exam 3 · Learn', el: () => <HashTablePage /> },
-  { id: 'heapanim', title: 'Binary Heaps', sub: 'tree + array, percolate, heapsort', group: 'Exam 3 · Learn', el: () => <HeapPage /> },
-  { id: 'sortanim', title: 'Sorting', sub: 'merge, quick, counting + stack', group: 'Exam 3 · Learn', el: () => <SortingPage /> },
-  { id: 'huffanim', title: 'Huffman Trees', sub: 'animated build (Exams 2 & 3)', group: 'Exam 3 · Learn', el: () => <HuffmanPage /> },
-  { id: 'buildhash', title: 'Build: Hash Tables', sub: 'empty-from-start vs after-removal', group: 'Exam 3 · Build It', el: () => <BuildHashPage /> },
-  { id: 'buildheap', title: 'Build: Heaps', sub: 'insert, extract, array → tree, Q15', group: 'Exam 3 · Build It', el: () => <BuildHeapPage /> },
-  { id: 'buildhuff', title: 'Build: Huffman Tree', sub: 'pick every merge yourself', group: 'Exam 3 · Build It', el: () => <BuildHuffPage /> },
-  { id: 'buildquick', title: 'Build: Quicksort', sub: 'be the partition loop', group: 'Exam 3 · Build It', el: () => <BuildQuickPage /> },
-  { id: 'buildmerge', title: 'Build: Merge Sort', sub: 'split and merge by hand', group: 'Exam 3 · Build It', el: () => <BuildMergePage /> },
+  { id: 'guide3', title: 'Study Guide', sub: 'every bullet from the notes', el: () => <StudyGuidePage /> },
+  { id: 'hashanim', title: 'Hash Tables', sub: 'animated probing, chains, rehash', el: () => <HashTablePage /> },
+  { id: 'heapanim', title: 'Binary Heaps', sub: 'tree + array, percolate, heapsort', el: () => <HeapPage /> },
+  { id: 'sortanim', title: 'Sorting', sub: 'merge, quick, counting + stack', el: () => <SortingPage /> },
+  { id: 'huffanim', title: 'Huffman Trees', sub: 'animated build (Exams 2 & 3)', el: () => <HuffmanPage /> },
+  { id: 'buildhash', title: 'Build: Hash Tables', sub: 'empty-from-start vs after-removal', el: () => <BuildHashPage /> },
+  { id: 'buildheap', title: 'Build: Heaps', sub: 'insert, extract, array → tree, Q15', el: () => <BuildHeapPage /> },
+  { id: 'buildhuff', title: 'Build: Huffman Tree', sub: 'pick every merge yourself', el: () => <BuildHuffPage /> },
+  { id: 'buildquick', title: 'Build: Quicksort', sub: 'be the partition loop', el: () => <BuildQuickPage /> },
+  { id: 'buildmerge', title: 'Build: Merge Sort', sub: 'split and merge by hand', el: () => <BuildMergePage /> },
   {
     id: 'exam3',
     title: 'Exam 3 Sample (Spring 2026)',
     sub: 'questions 1–15, 26–28, word for word',
-    group: 'Exam 3 · Exams',
     el: () => (
       <ExamPage
         title="CS 310 Exam 3 — Spring 2026 (4/29/26)"
@@ -273,7 +260,6 @@ const PAGES: Page[] = [
     id: 'exam3new',
     title: 'New Exam 3 Practice',
     sub: 'same topics, fresh questions',
-    group: 'Exam 3 · Exams',
     el: () => (
       <ExamPage
         title="New Exam 3 Practice"
@@ -288,7 +274,6 @@ const PAGES: Page[] = [
     id: 'exam3struck',
     title: 'Struck Questions 16–25',
     sub: 'graphs & balancing (not on exam)',
-    group: 'Exam 3 · Exams',
     el: () => (
       <ExamPage
         title="Exam 3 Sample — Questions 16–25"
@@ -298,34 +283,31 @@ const PAGES: Page[] = [
       />
     ),
   },
-  { id: 'mixed3', title: 'Mixed Exam 3 Drill', sub: 'all Exam 3 topics', group: 'Exam 3 · Drills', el: () => <DrillPage title="Mixed Exam 3 Drill" blurb="Endless questions, rotating through recursion, sorting, hash tables, heaps and Huffman trees." make={mixedGenerator3} /> },
+  { id: 'mixed3', title: 'Mixed Exam 3 Drill', sub: 'all Exam 3 topics', el: () => <DrillPage title="Mixed Exam 3 Drill" blurb="Endless questions, rotating through recursion, sorting, hash tables, heaps and Huffman trees." make={mixedGenerator3} /> },
   ...DRILLS3.map(
     ({ t, sub, blurb }): Page => ({
       id: `drill-${t}`,
       title: TOPIC_NAMES[t].replace(' (Quick, Merge, Counting, Heap)', ''),
       sub,
-      group: 'Exam 3 · Drills',
       el: () => <DrillPage title={TOPIC_NAMES[t]} blurb={blurb} make={maker(EXAM3_GENERATORS[t]!)} />,
     }),
   ),
 
   // ---------------- Exam 2 ----------------
-  { id: 'traversals', title: 'Tree Traversals', sub: 'animated pre/in/postorder', group: 'Exam 2 · Learn', el: () => <TraversalPage /> },
-  { id: 'bstops', title: 'BST Insert & Remove', sub: 'animated, all 3 remove cases', group: 'Exam 2 · Learn', el: () => <BstOpsPage /> },
-  { id: 'circanim', title: 'Circular Arrays', sub: 'animated queue, wrap-around', group: 'Exam 2 · Learn', el: () => <CircularPage /> },
-  { id: 'listanim', title: 'Linked Lists', sub: 'animated pointers, insert/remove', group: 'Exam 2 · Learn', el: () => <LinkedListPage /> },
+  { id: 'traversals', title: 'Tree Traversals', sub: 'animated pre/in/postorder', el: () => <TraversalPage /> },
+  { id: 'bstops', title: 'BST Insert & Remove', sub: 'animated, all 3 remove cases', el: () => <BstOpsPage /> },
+  { id: 'circanim', title: 'Circular Arrays', sub: 'animated queue, wrap-around', el: () => <CircularPage /> },
+  { id: 'listanim', title: 'Linked Lists', sub: 'animated pointers, insert/remove', el: () => <LinkedListPage /> },
   {
     id: 'printed',
     title: 'Exam 2 Sample (Spring 2026)',
     sub: 'the 27 sample questions',
-    group: 'Exam 2 · Exams',
     el: () => <ExamPage title="CS 310 Exam 2 — Spring 2026 (Version A)" subtitle="The sample exam, word for word. Every question has a worked solution." slot="printed" makeQuestions={printed} />,
   },
   {
     id: 'new',
     title: 'New Exam 2 Practice',
     sub: 'same format, fresh questions',
-    group: 'Exam 2 · Exams',
     el: () => (
       <ExamPage
         title="New Practice Exam"
@@ -336,13 +318,12 @@ const PAGES: Page[] = [
       />
     ),
   },
-  { id: 'mixed', title: 'Mixed Exam 2 Drill', sub: 'all topics, one at a time', group: 'Exam 2 · Drills', el: () => <DrillPage title="Mixed Drill" blurb="Endless questions, rotating through every topic." make={mixedGenerator} /> },
+  { id: 'mixed', title: 'Mixed Exam 2 Drill', sub: 'all topics, one at a time', el: () => <DrillPage title="Mixed Drill" blurb="Endless questions, rotating through every topic." make={mixedGenerator} /> },
   ...EXAM2_TOPICS.map(
     (t): Page => ({
       id: t,
       title: TOPIC_NAMES[t],
       sub: SUBS[t]!,
-      group: 'Exam 2 · Drills',
       el: () => <DrillPage title={TOPIC_NAMES[t]} blurb={BLURBS[t]!} make={maker(GENERATORS[t]!)} />,
     }),
   ),
@@ -363,23 +344,7 @@ export function App() {
   const current = PAGES.find((p) => p.id === page)!;
   return (
     <div className="app">
-      <aside className="sidebar">
-        <div className="brand">
-          CS 310 Study Lab
-          <small>Final: cumulative + graphs · Dec 15</small>
-        </div>
-        {GROUPS.map((g) => (
-          <nav key={g} className={g === 'Exam 2 · Learn' || g === 'Quiz 3' ? 'exam-break' : ''}>
-            <div className="group">{g}</div>
-            {PAGES.filter((p) => p.group === g).map((p) => (
-              <a key={p.id} href={`#${p.id}`} className={p.id === page ? 'on' : ''}>
-                {p.title}
-                <small>{p.sub}</small>
-              </a>
-            ))}
-          </nav>
-        ))}
-      </aside>
+      <Sidebar pages={PAGES} page={page} />
       <main key={page}>{current.el()}</main>
     </div>
   );
