@@ -1,9 +1,10 @@
-import type { Question, Solution, Topic } from '../types';
+import type { Figure, Question, Solution, Topic } from '../types';
 import { choices, LETTERS, shuffle, uid } from '../util';
 
 export type Static = {
   prompt: string;
   code?: string;
+  figure?: Figure;
   /** right answers first in `right`, distractors in `wrong` (both get shuffled) */
   right: string[];
   wrong: string[];
@@ -24,6 +25,7 @@ export function fromStatic(topic: Topic, s: Static, points = 4): Question {
     points,
     prompt: s.prompt,
     code: s.code,
+    figure: s.figure,
     multi: s.multi ?? s.right.length > 1,
     options,
     answer,

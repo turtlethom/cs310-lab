@@ -109,6 +109,7 @@ export function QuestionCard({ q, n, state, onChange, mode, footer }: Props) {
       </p>
       {q.code && <pre className="code">{q.code}</pre>}
       {q.figure && <FigureView f={q.figure} />}
+      {q.figures?.map((f, i) => <FigureView key={i} f={f} />)}
       {q.after && (
         <p className="prompt">
           <Rich text={q.after} />

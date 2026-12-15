@@ -1,5 +1,8 @@
 import { useId } from 'react';
 import type { Figure, Key, OpenCell, TreeNode } from '../lib/types';
+import type { LState } from '../lib/listAnim';
+import { ListView } from './ListView';
+import { MemView } from './MemView';
 
 type Placed = { n: TreeNode; x: number; y: number; w: number };
 
@@ -242,6 +245,25 @@ export function GraphFigure({ nodes, edges, directed, highlight = [], hot = [], 
   );
 }
 
+/** A still linked list: indices in the figure become node ids 1, 2, … */
+export function ListFigure({ nodes, head, tail = null, doubly, hasTail, vars = {}, changed = [], caption }: Extract<Figure, { kind: 'list' }>) {
+  const id = (i: number | null | undefined) => (i === null || i === undefined ? null : i + 1);
+  const st: LState = {
+    nodes: Object.fromEntries(nodes.map((n, i) => [i + 1, { id: i + 1, val: n.val, next: id(n.next), prev: id(n.prev), low: n.low, doomed: n.doomed }])),
+    order: nodes.map((_, i) => i + 1),
+    head: id(head),
+    tail: id(tail),
+    vars: Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, id(v)])),
+  };
+  const ch = changed.map((c) => c.replace(/:(\d+)$/, (_, d) => `:${Number(d) + 1}`));
+  return (
+    <figure className="figure">
+      <ListView st={st} f={{ doubly: !!doubly, tail: !!hasTail || tail !== null, dummy: false }} changed={ch} still />
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
 export function FigureView({ f }: { f: Figure }) {
   switch (f.kind) {
     case 'tree':
@@ -256,5 +278,14 @@ export function FigureView({ f }: { f: Figure }) {
       return <HeapFigure {...f} />;
     case 'graph':
       return <GraphFigure {...f} />;
+    case 'list':
+      return <ListFigure {...f} />;
+    case 'mem':
+      return (
+        <figure className="figure">
+          <MemView frames={f.frames} heap={f.heap} changed={f.changed} globals={f.globals} />
+          {f.caption && <figcaption>{f.caption}</figcaption>}
+        </figure>
+      );
   }
 }

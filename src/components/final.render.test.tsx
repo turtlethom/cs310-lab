@@ -56,3 +56,20 @@ describe('final pages render', () => {
     }
   });
 });
+
+describe('C++ memory page', () => {
+  it('renders every program and every step', async () => {
+    const { CppMemoryPage } = await import('./CppMemoryPage');
+    const { MemView } = await import('./MemView');
+    const { MEM_PROGRAMS } = await import('../lib/memAnim');
+    expect(renderToString(<CppMemoryPage />)).toContain('Stack');
+    for (const p of MEM_PROGRAMS) {
+      expect(p.check.answer).toBeLessThan(p.check.options.length);
+      for (const s of p.steps) {
+        expect(s.line).toBeLessThan(p.code.length);
+        const html = renderToString(<MemView {...s.st} />);
+        expect(html, `${p.id}: ${s.msg}`).not.toMatch(/NaN|undefined/);
+      }
+    }
+  });
+});

@@ -18,6 +18,8 @@ import { complexityGenerator, complexityQuiz } from './lib/complexity';
 import { graphGenerator, graphQuiz } from './lib/graphQuiz';
 import { treeHeapGenerator, treeHeapQuiz } from './lib/treeHeapQuiz';
 import { hashSortGenerator, hashSortQuiz } from './lib/hashSortQuiz';
+import { listCppGenerator, listCppQuiz } from './lib/listCppQuiz';
+import { CppMemoryPage } from './components/CppMemoryPage';
 import { Quiz3Page } from './components/Quiz3Page';
 import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
@@ -131,6 +133,24 @@ const PAGES: Page[] = [
     ),
   },
   { id: 'hashsortdrill', title: 'Hash Tables & Sorting Drill', sub: 'one question at a time', group: 'Final', el: () => <DrillPage title="Hash Tables & Sorting Drill" blurb="One hash-table or sorting question at a time, each with a worked solution." make={hashSortGenerator} /> },
+  { id: 'cppmem', title: 'C++ Memory: Stack & Heap', sub: 'animated pointers, copies, new/delete', group: 'Final', el: () => <CppMemoryPage /> },
+  {
+    id: 'listcppquiz',
+    title: 'Linked Lists & C++ Quiz',
+    sub: 'pointer code, parameters, memory',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="Linked Lists & C++ Quiz"
+        subtitle="34 fresh questions, with box-and-arrow pictures. Linked lists: trace pointer code on a drawn list, pick the code that turns one picture into another, predict what traversals print, runtimes, stacks and queues, plus the final’s delete-given-pointer, binary search, O(1) sets and deep vs shallow copy. C++: signatures from output (Exam 4 Q1), value vs reference vs pointer, pointer and reference traces, pointer arithmetic, which constructor runs, memory errors, and Exam 1 / Exam 4 style questions on files, Makefiles, new/delete and the rule of three. Solutions draw the stack and heap. 🎲 makes a new quiz."
+        slot="listcppquiz"
+        makeQuestions={listCppQuiz}
+        regenerable
+        defaultMinutes={50}
+      />
+    ),
+  },
+  { id: 'listcppdrill', title: 'Linked Lists & C++ Drill', sub: 'one question at a time', group: 'Final', el: () => <DrillPage title="Linked Lists & C++ Drill" blurb="One linked-list or C++ question at a time, each with a worked solution and a picture of the pointers." make={listCppGenerator} /> },
   {
     id: 'bigoquiz',
     title: 'Time Complexity Quiz',

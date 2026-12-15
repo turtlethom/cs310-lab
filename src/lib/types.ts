@@ -69,7 +69,41 @@ export type Figure =
       hot?: string[];
       marks?: Record<string, string>;
       caption?: string;
-    };
+    }
+  /**
+   * a linked list drawn as boxes and arrows. `nodes` are in drawing order (left to right);
+   * next / prev / head / tail / vars hold indices into `nodes`. `low` drops a node below the row
+   * (a new node, or one cut out). `changed` names what to highlight: 'head', 'tail', 'next:I', 'prev:I', 'data:I', 'var:NAME'.
+   */
+  | {
+      kind: 'list';
+      nodes: { val: number | 'dummy'; next: number | null; prev?: number | null; low?: boolean; doomed?: boolean }[];
+      head: number | null;
+      tail?: number | null;
+      doubly?: boolean;
+      hasTail?: boolean;
+      vars?: Record<string, number | null>;
+      changed?: string[];
+      caption?: string;
+    }
+  /** C++ memory: stack frames on the left, heap blocks on the right, pointers as arrows */
+  | ({ kind: 'mem'; caption?: string } & MemState);
+
+/**
+ * One box of memory. `to` makes it a pointer: the id of a cell or heap block, or null for nullptr.
+ * `alias` makes it a reference (no storage of its own): the id of the cell it names.
+ */
+export type MemCell = { id?: string; name?: string; val?: string; to?: string | null; alias?: string };
+export type MemBlock = { id: string; title?: string; cells: MemCell[]; freed?: boolean };
+export type MemState = {
+  frames: { fn: string; cells: MemCell[] }[];
+  /** heap blocks, one array per drawn row */
+  heap: MemBlock[][];
+  /** ids of cells / blocks that just changed */
+  changed?: string[];
+  /** a static/global area, drawn above the stack */
+  globals?: MemCell[];
+};
 
 /** The worked solution: Why this works → Steps → Answer → Next time. */
 export type Solution = {
@@ -93,6 +127,8 @@ export type Question = {
   prompt: string;
   code?: string;
   figure?: Figure;
+  /** more figures after `figure`, e.g. a before / after pair */
+  figures?: Figure[];
   /** question text printed after the code/figure */
   after?: string;
   /** true = "select all that apply" */

@@ -718,3 +718,49 @@ input.blank.bad, .keybox.bad { border-color: var(--bad); background: var(--bad-s
 .lg-kinds .edgename { font-family: var(--mono); font-weight: 700; }
 .lg-tabs { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0; }
 .chip.wrongchip { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+
+/* ---- still list figures ---- */
+.ll-svg.still .lnode, .ll-svg.still .larrow, .ll-svg.still .parrow, .ll-svg.still .plabel { transition: none; }
+.ll-svg.still .lnode .pop { animation: none; }
+
+/* ---- C++ memory diagrams ---- */
+.mem-svg { display: block; margin: 4px auto; overflow: visible; }
+.mem-head { fill: var(--muted); font: 700 11px system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.mem-divider { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.mem-frame { fill: var(--panel-2); stroke: var(--border); stroke-width: 1.5; }
+.mem-frame.top { stroke: var(--accent); stroke-width: 2; }
+.mem-frame.glob { fill: var(--warn-soft); stroke: var(--warn); stroke-dasharray: 5 3; }
+.mem-fn { fill: var(--text); font: 700 12px var(--mono); }
+.mem-name { fill: var(--text); font: 600 13px var(--mono); }
+.mem-cname { fill: var(--muted); font: 11px var(--mono); }
+.mem-title { fill: var(--muted); font: 600 11px var(--mono); }
+.mem-muted { fill: var(--muted); font: italic 12px system-ui, sans-serif; }
+.mem-cell { fill: var(--panel); stroke: var(--text); stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; }
+.mem-cell.hl { fill: var(--hl-soft); stroke: var(--hl); stroke-width: 3; }
+.mem-cell.alias { fill: var(--accent-soft); stroke: var(--accent); stroke-dasharray: 4 3; }
+.mem-cell.freed { fill: var(--panel-2); stroke: var(--muted); stroke-dasharray: 3 3; }
+.mem-val { fill: var(--text); font: 700 14px var(--mono); }
+.mem-val.junk { fill: var(--muted); font-weight: 400; }
+.mem-ref { fill: var(--accent); font: 700 11px var(--mono); }
+.mem-outline { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.mem-block.hl .mem-outline { stroke: var(--hl); stroke-width: 3; }
+.mem-block.freed .mem-outline { stroke: var(--muted); stroke-dasharray: 4 3; }
+.mem-block.freed .mem-title { text-decoration: line-through; }
+.mem-block.leak .mem-outline { stroke: var(--bad); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.mem-block.leak .mem-title { fill: var(--bad); }
+.mem-dot { fill: var(--text); }
+.mem-dot.dangling { fill: var(--bad); }
+.marrow { fill: none; stroke: var(--text); stroke-width: 1.8; }
+.marrow.alias { stroke: var(--accent); stroke-dasharray: 5 3; }
+.marrow.hl { stroke: var(--hl); stroke-width: 3; }
+.marrow.dangling { stroke: var(--bad); stroke-dasharray: 5 3; }
+.mem-ah { fill: var(--text); }
+.mem-ah.hl { fill: var(--hl); }
+.mem-ah.bad { fill: var(--bad); }
+.mem-ah.alias { fill: var(--accent); }
+.mem-dangle { fill: var(--bad); font: 700 10px system-ui, sans-serif; }
+.mem-out { font-family: var(--mono); white-space: pre-wrap; min-height: 2.4em; background: var(--panel-2); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+.cpp-grid { display: grid; grid-template-columns: minmax(280px, 0.9fr) 1.4fr; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .cpp-grid { grid-template-columns: 1fr; } }
+.mem-msg { font-size: 1.05rem; min-height: 3em; margin: 8px 0; }
+.chip.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
