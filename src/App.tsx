@@ -13,6 +13,8 @@ import { StudyGuidePage } from './components/StudyGuidePage';
 import { FinalGuidePage } from './components/FinalGuidePage';
 import { GraphLearnPage } from './components/GraphLearnPage';
 import { MstLearnPage } from './components/MstLearnPage';
+import { ComplexityCheatSheet } from './components/ComplexityCheatSheet';
+import { complexityGenerator, complexityQuiz } from './lib/complexity';
 import { Quiz3Page } from './components/Quiz3Page';
 import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
@@ -75,6 +77,24 @@ const PAGES: Page[] = [
   // ---------------- Final (Exam 4) ----------------
   { id: 'guide4', title: 'Final Study Guide', sub: 'graphs & trees first, then all', group: 'Final', el: () => <FinalGuidePage /> },
   { id: 'graphlearn', title: 'Graphs: BFS, DFS, Dijkstra', sub: 'animated + your turn, the why', group: 'Final', el: () => <GraphLearnPage /> },
+  {
+    id: 'bigoquiz',
+    title: 'Time Complexity Quiz',
+    sub: 'every O() question type, new each time',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="Time Complexity Quiz"
+        subtitle="33 questions modeled on every O() question on your exams and the sample final: code → tight O(), which loops are N log N, dominant terms and which O() claims are true, the formal definition (always / sometimes, c and n₀, the N = 500 trap, best vs worst case), growth order, and the O() of operations on lists, BSTs, heaps, hash tables, sorts and graphs. 🎲 makes a new quiz. See the cheat sheet for the rules."
+        slot="bigoquiz"
+        makeQuestions={complexityQuiz}
+        regenerable
+        defaultMinutes={50}
+      />
+    ),
+  },
+  { id: 'bigocheat', title: 'Complexity Cheat Sheet', sub: 'the definition, code rules, every O()', group: 'Final', el: () => <ComplexityCheatSheet /> },
+  { id: 'bigodrill', title: 'Complexity Drill', sub: 'endless O() questions, one at a time', group: 'Final', el: () => <DrillPage title="Time Complexity Drill" blurb="One question at a time, all O() question types, weighted toward code and data-structure operations." make={complexityGenerator} /> },
   { id: 'mstlearn', title: 'Minimum Spanning Trees', sub: 'cut property, Kruskal, Prim', group: 'Final', el: () => <MstLearnPage /> },
   {
     id: 'final4',

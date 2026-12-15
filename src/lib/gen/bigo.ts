@@ -6,7 +6,7 @@ type Loop = { code: string; answer: string; steps: string[]; next: string };
 
 const v = () => pick(['count++;', 'sum += i;', 'x = x + 1;', 'cout << i << endl;']);
 
-const LOOPS: (() => Loop)[] = [
+export const LOOPS: (() => Loop)[] = [
   () => {
     const k = randInt(5, 900);
     return {
