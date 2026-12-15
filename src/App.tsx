@@ -17,6 +17,7 @@ import { ComplexityCheatSheet } from './components/ComplexityCheatSheet';
 import { complexityGenerator, complexityQuiz } from './lib/complexity';
 import { graphGenerator, graphQuiz } from './lib/graphQuiz';
 import { treeHeapGenerator, treeHeapQuiz } from './lib/treeHeapQuiz';
+import { hashSortGenerator, hashSortQuiz } from './lib/hashSortQuiz';
 import { Quiz3Page } from './components/Quiz3Page';
 import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
@@ -113,6 +114,23 @@ const PAGES: Page[] = [
     ),
   },
   { id: 'treedrill', title: 'Trees & Heaps Drill', sub: 'one question at a time', group: 'Final', el: () => <DrillPage title="Trees & Heaps Drill" blurb="One BST, array-tree, AVL / red-black or heap question at a time, each with a worked solution." make={treeHeapGenerator} /> },
+  {
+    id: 'hashsortquiz',
+    title: 'Hash Tables & Sorting Quiz',
+    sub: 'probing, chaining, quick/merge/heap/counting',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="Hash Tables & Sorting Quiz"
+        subtitle="33 fresh questions. Hash tables: where keys land and probe sequences (linear, quadratic, double hashing), finds past removed slots, empty-from-start vs empty-after-removal, chaining, load factor, rehashing, plus the final’s open-addressing vs chaining, Θ(1 + α), prime sizes and worst case. Sorting: Lomuto partitions and pivot positions, merge-sort states and call stacks, quicksort stack depth, counting-sort arrays, heapsort, O() and properties, plus the final’s pivot choice, final merge, in-place and counting-sort questions. 🎲 makes a new quiz."
+        slot="hashsortquiz"
+        makeQuestions={hashSortQuiz}
+        regenerable
+        defaultMinutes={50}
+      />
+    ),
+  },
+  { id: 'hashsortdrill', title: 'Hash Tables & Sorting Drill', sub: 'one question at a time', group: 'Final', el: () => <DrillPage title="Hash Tables & Sorting Drill" blurb="One hash-table or sorting question at a time, each with a worked solution." make={hashSortGenerator} /> },
   {
     id: 'bigoquiz',
     title: 'Time Complexity Quiz',
