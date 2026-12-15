@@ -15,6 +15,7 @@ import { GraphLearnPage } from './components/GraphLearnPage';
 import { MstLearnPage } from './components/MstLearnPage';
 import { ComplexityCheatSheet } from './components/ComplexityCheatSheet';
 import { complexityGenerator, complexityQuiz } from './lib/complexity';
+import { graphGenerator, graphQuiz } from './lib/graphQuiz';
 import { Quiz3Page } from './components/Quiz3Page';
 import { BuildHeapPage } from './components/build/BuildHeapPage';
 import { BuildHuffPage } from './components/build/BuildHuffPage';
@@ -77,6 +78,23 @@ const PAGES: Page[] = [
   // ---------------- Final (Exam 4) ----------------
   { id: 'guide4', title: 'Final Study Guide', sub: 'graphs & trees first, then all', group: 'Final', el: () => <FinalGuidePage /> },
   { id: 'graphlearn', title: 'Graphs: BFS, DFS, Dijkstra', sub: 'animated + your turn, the why', group: 'Final', el: () => <GraphLearnPage /> },
+  {
+    id: 'graphquiz',
+    title: 'Graphs & MST Quiz',
+    sub: 'new random graphs every time',
+    group: 'Final',
+    el: () => (
+      <ExamPage
+        title="Graphs & MST Quiz"
+        subtitle="About 30 questions, each group on a freshly generated graph: adjacency matrix and lists, BFS and DFS orders, DFS times, edge kinds and cycles, Dijkstra (order, distance and path, how often a distance drops, a table entry, relaxing), Kruskal (k-th edge, first rejection), Prim’s order, MST weight and edges, the cut property, MST vs shortest-paths tree, plus concept questions modeled on Exam 4 Q27–33. Every solution shows the trace. 🎲 makes new graphs."
+        slot="graphquiz"
+        makeQuestions={graphQuiz}
+        regenerable
+        defaultMinutes={50}
+      />
+    ),
+  },
+  { id: 'graphdrill', title: 'Graphs & MST Drill', sub: 'one question at a time, new graph each', group: 'Final', el: () => <DrillPage title="Graphs & MST Drill" blurb="One graph or MST question at a time, each on a new random graph, with the full trace in every solution." make={graphGenerator} /> },
   {
     id: 'bigoquiz',
     title: 'Time Complexity Quiz',
