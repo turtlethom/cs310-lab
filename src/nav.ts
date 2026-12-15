@@ -71,6 +71,7 @@ export const NAV: NavSection[] = [
       {
         title: 'Time Complexity',
         items: [
+          ['bigotable', 'learn', 'Every O(): Time & Space'],
           ['bigocheat', 'learn', 'Cheat Sheet'],
           ['bigoquiz', 'quiz', 'Time Complexity Quiz'],
           ['bigodrill', 'drill', 'Complexity Drill'],

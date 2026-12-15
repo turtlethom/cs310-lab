@@ -15,6 +15,7 @@ import { FinalGuidePage } from './components/FinalGuidePage';
 import { GraphLearnPage } from './components/GraphLearnPage';
 import { MstLearnPage } from './components/MstLearnPage';
 import { ComplexityCheatSheet } from './components/ComplexityCheatSheet';
+import { ComplexityTablePage } from './components/ComplexityTablePage';
 import { complexityGenerator, complexityQuiz } from './lib/complexity';
 import { graphGenerator, graphQuiz } from './lib/graphQuiz';
 import { treeHeapGenerator, treeHeapQuiz } from './lib/treeHeapQuiz';
@@ -160,6 +161,7 @@ export const PAGES: Page[] = [
       />
     ),
   },
+  { id: 'bigotable', title: 'Every O(): Time & Space', sub: 'best/avg/worst + space, every method', el: () => <ComplexityTablePage /> },
   { id: 'bigocheat', title: 'Complexity Cheat Sheet', sub: 'the definition, code rules, every O()', el: () => <ComplexityCheatSheet /> },
   { id: 'bigodrill', title: 'Complexity Drill', sub: 'endless O() questions, one at a time', el: () => <DrillPage title="Time Complexity Drill" blurb="One question at a time, all O() question types, weighted toward code and data-structure operations." make={complexityGenerator} /> },
   { id: 'mstlearn', title: 'Minimum Spanning Trees', sub: 'cut property, Kruskal, Prim', el: () => <MstLearnPage /> },

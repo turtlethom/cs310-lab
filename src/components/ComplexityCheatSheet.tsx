@@ -25,7 +25,7 @@ export function ComplexityCheatSheet() {
       <header className="page-head">
         <h1>Time Complexity Cheat Sheet</h1>
         <p className="muted">
-          Everything the <a href="#bigoquiz">Time Complexity Quiz</a> asks, on one page: the definition, how to read code, and the O() of every operation from the course. The tables are the same data the quiz questions are generated from.
+          Everything the <a href="#bigoquiz">Time Complexity Quiz</a> asks, on one page: the definition, how to read code, and the O() of every operation from the course. The tables are the same data the quiz questions are generated from. For best / average / worst time and space side by side, see <a href="#bigotable">Every O(): Time &amp; Space</a>.
         </p>
       </header>
 
